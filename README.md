@@ -136,6 +136,7 @@ RomVault/
 ```bash
 # Run security unit tests and build the Server debug APK
 cd RomVault_Server
+
 ./gradlew testDebugUnitTest assembleDebug
 
 # Build the Client debug APK
@@ -144,5 +145,88 @@ cd ../RomVault_Client
 ```
 
 Generated APKs are placed under `app/build/outputs/apk/debug/` in each module. On first launch, grant **All files access** (`MANAGE_EXTERNAL_STORAGE`) on both devices and disable battery optimizations on the server device to prevent background throttling during large transfers.
+
+---
+
+## 🟠 Quick Start
+
+![LAN Only](https://img.shields.io/badge/Network-Local_Wi--Fi_(LAN)-FF6B00?style=flat-square)
+![Android](https://img.shields.io/badge/Platform-Android-FF6B00?style=flat-square)
+![Version](https://img.shields.io/badge/Release-v0.8.0-FF6B00?style=flat-square)
+
+### Prerequisites
+- Two Android devices connected to the **same local Wi-Fi network** (one acting as your **Storage Server**, one as your **Handheld Client**).
+- Both APKs downloaded from the [Releases](https://github.com/VRammos/RomVault/releases) page:
+  - `RomVault-Server-v0.8.0.apk` (Storage Host)
+  - `RomVault-Client-v0.8.0.apk` (Handheld / Client)
+
+### Expected Folder Structure
+Both devices expect a root `/ROMs` directory in internal storage with subfolders per system. RomVault enforces a hardened path jail locked strictly to this directory:
+
+```text
+/storage/emulated/0/ROMs/
+├── NES/
+│   └── HomebrewDemo.nes
+├── N64/
+│   └── ExampleGame.z64
+├── 3DS/
+│   └── ExampleTitle.3ds
+└── GameSaves/
+    └── ... (preserved locally during archiving)
+```
+
+### 1. Set Up the Server
+1. Install **`RomVault-Server-v0.8.0.apk`** on the Android device hosting your files.
+2. Open the app and grant **All files access** (`MANAGE_EXTERNAL_STORAGE`).
+3. **Disable battery optimization** for RomVault Server in Android settings so large transfers are not interrupted in the background.
+4. Start the server — note the **LAN IP** and **PIN** displayed on screen.
+
+### 2. Set Up the Client
+1. Install **`RomVault-Client-v0.8.0.apk`** on your gaming handheld (e.g., AYN Thor).
+2. Open the app and grant **All files access** (`MANAGE_EXTERNAL_STORAGE`).
+3. Wait a few seconds for automatic discovery via mDNS (`_romvault._tcp`), or enter the Server's **LAN IP** manually.
+4. Enter the **PIN** to pair and start browsing or syncing your library with your controller.
+
+---
+
+## 🟠 FAQ
+
+<details>
+<summary><b>Why does Google Play Protect warn about an "Unknown App" during installation?</b></summary>
+<br>
+Because RomVault is distributed directly via GitHub Releases rather than the Google Play Store. The entire codebase is open-source — you can inspect every line of code or compile the APKs yourself from source using Android Studio.
+</details>
+
+<details>
+<summary><b>The Server isn't showing up automatically on the Client. What should I do?</b></summary>
+<br>
+Automatic discovery relies on mDNS/NSD (<code>_romvault._tcp</code>). Some routers block multicast traffic or have <b>AP Isolation</b> enabled. Make sure both devices are on the exact same Wi-Fi band/subnet, or simply type the Server's local IP address (e.g., <code>192.168.x.x</code>) manually in the Client.
+</details>
+
+<details>
+<summary><b>Is the IP address shown in the Server exposed to the internet?</b></summary>
+<br>
+No. RomVault operates strictly over your private local network (LAN). The displayed IP is only reachable by devices connected to your home Wi-Fi, and all requests require PIN authentication with built-in rate limiting.
+</details>
+
+<details>
+<summary><b>Will archiving a game to the Server delete my save files?</b></summary>
+<br>
+No. Bidirectional archiving moves the ROM file off your handheld to free up space while intentionally preserving your local <code>GameSaves</code> intact.
+</details>
+
+<details>
+<summary><b>Large transfers stop when the Server screen turns off.</b></summary>
+<br>
+Android's aggressive Doze mode can throttle background network sockets. Set RomVault Server's battery usage to <b>Unrestricted</b> in Android Settings → Apps → RomVault Server → Battery.
+</details>
+
+---
+
+## 🟠 Disclaimer
+
+> [!WARNING]
+> **RomVault is strictly a self-hosted local file transfer and library management utility.**
+> This project does **not** include, distribute, link to, or host any ROMs, BIOS files, or copyrighted software. Users are solely responsible for ensuring they only manage legally obtained personal backups or homebrew titles.
 
 <img src="https://capsule-render.vercel.app/api?type=waving&color=0:EA580C,100:FB923C&height=110&section=footer" width="100%" alt="RomVault Footer" />
