@@ -1,0 +1,25 @@
+@"
+# Caches de Build e Compilador
+.gradle/
+.kotlin/
+build/
+**/build/
+
+# Arquivos locais e IDE
+local.properties
+.idea/
+*.iml
+
+# Ferramentas de IA / Agentes
+.agent/
+
+# Pacotes compilados e chaves de assinatura
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# Sistema Operacional
+.DS_Store
+Thumbs.db
+"@ | Out-File -FilePath .gitignore -Encoding utf8
