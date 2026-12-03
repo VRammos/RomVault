@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:EA580C,50:F97316,100:FB923C&height=190&section=header&text=RomVault&fontSize=58&fontColor=FFFFFF&fontAlignY=38&desc=Self-Hosted%20ROM%20%26%20GameSave%20Sync%20Ecosystem&descAlignY=62&descSize=18" width="100%" alt="RomVault Banner" />
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:EA580C,100:FB923C&height=190&section=header&text=RomVault&fontSize=58&fontColor=FFFFFF&fontAlignY=38&desc=Self-Hosted%20ROM%20%2B%20GameSave%20Sync%20Ecosystem&descAlignY=62&descSize=18" width="100%" alt="RomVault Banner" />
 
 <a href="https://github.com/VRammos/RomVault">
   <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=17&pause=1200&color=FF6B00&center=true&vCenter=true&width=680&lines=AYN+Thor+%E2%86%94+Android+Host+via+mDNS+%26+HTTP;512+KB+Chunked+Streaming+%2B+Atomic+.part+Writes;Hardened+Jail+in+%2Fstorage%2Femulated%2F0%2FROMs" alt="Typing SVG" />
@@ -17,132 +17,132 @@
 
 <br/>
 
-[![Acessar Client](https://img.shields.io/badge/%F0%9F%8E%AE_RomVault__Client-FF6B00?style=flat-square)](./RomVault_Client)
-[![Acessar Server](https://img.shields.io/badge/%F0%9F%97%84%EF%B8%8F_RomVault__Server-EA580C?style=flat-square)](./RomVault_Server)
-[![Arquitetura](https://img.shields.io/badge/%E2%9A%99%EF%B8%8F_Arquitetura-F97316?style=flat-square)](#-arquitetura-do-sistema)
-[![Segurança](https://img.shields.io/badge/%F0%9F%9B%A1%EF%B8%8F_Hardening-C2410C?style=flat-square)](#-segurança-e-hardening)
-[![Compilar](https://img.shields.io/badge/%F0%9F%9A%80_Build_%26_Testes-FF6B00?style=flat-square)](#-como-compilar-e-testar)
+[![Browse Client](https://img.shields.io/badge/%F0%9F%8E%AE_RomVault__Client-FF6B00?style=flat-square)](./RomVault_Client)
+[![Browse Server](https://img.shields.io/badge/%F0%9F%97%84%EF%B8%8F_RomVault__Server-EA580C?style=flat-square)](./RomVault_Server)
+[![Architecture](https://img.shields.io/badge/%E2%9A%99%EF%B8%8F_Architecture-F97316?style=flat-square)](#-system-architecture)
+[![Security](https://img.shields.io/badge/%F0%9F%9B%A1%EF%B8%8F_Hardening-C2410C?style=flat-square)](#-security--hardening)
+[![Build](https://img.shields.io/badge/%F0%9F%9A%80_Build_%26_Tests-FF6B00?style=flat-square)](#-building--testing)
 
 </div>
 
 <br/>
 
-Ecossistema self-hosted em **Kotlin** e **Jetpack Compose** para gerenciamento, backup e sincronização de bibliotecas de ROMs e GameSaves em rede local entre um portátil Android (**AYN Thor**) e um dispositivo Android atuando como servidor de armazenamento.
+A self-hosted **Kotlin** and **Jetpack Compose** ecosystem for managing, backing up, and synchronizing retro ROMs and GameSaves over a local network between an Android gaming handheld (**AYN Thor**) and an Android device acting as a storage server.
 
 <img src="https://capsule-render.vercel.app/api?type=rect&color=0:EA580C,100:FB923C&height=3" width="100%" />
 
-## 🟧 Arquitetura do Sistema
+## 🟧 System Architecture
 
-O repositório segue o padrão **monorepo** com duas aplicações independentes que se descobrem automaticamente na rede local via **mDNS / Android NSD** (`_romvault._tcp`) e se comunicam sobre **HTTP** com streaming em blocos de **512 KB**:
+This repository is structured as a **monorepo** containing two standalone Android applications that automatically discover each other on the local network via **mDNS / Android NSD** (`_romvault._tcp`) and transfer files over **HTTP** using **512 KB** chunked streaming:
 
 ```text
 ┌─────────────────────────────┐         mDNS (_romvault._tcp)         ┌──────────────────────────────────────┐
 │       RomVault_Client       │ ◄───────────────────────────────────► │           RomVault_Server            │
-│    (Portátil / AYN Thor)    │                                       │      (Host Android / Armazenamento)    │
+│   (Handheld / AYN Thor)     │                                       │    (Host Android Storage Server)     │
 │                             │   HTTP (Ktor / OkHttp + X-Vault-PIN)  │                                      │
 │  • LocalRomScanner          │ ◄───────────────────────────────────► │  • KtorRomServer (CIO)               │
-│  • TransferService          │    GET /download (HTTP Range)         │  • SafePathResolver (Jail /ROMs)     │
-│  • UI otimizada p/ Controle │    POST /upload (512 KB + .part)      │  • RomCatalogScanner                 │
-│  • Estados: LOCAL / CLOUD / │    DELETE /api/file                   │  • RomServerService + Quick Tile     │
+│  • TransferService          │   GET /download (HTTP Range)          │  • SafePathResolver (Jail /ROMs)     │
+│  • Controller-First UI      │   POST /upload (512 KB + .part)       │  • RomCatalogScanner                 │
+│  • States: LOCAL / CLOUD /  │   DELETE /api/file                    │  • RomServerService + Quick Tile     │
 │    SYNCED                   │                                       │                                      │
 └─────────────────────────────┘                                       └──────────────────────────────────────┘
 ```
 
 <img src="https://capsule-render.vercel.app/api?type=rect&color=0:EA580C,100:FB923C&height=3" width="100%" />
 
-## 🔥 Funcionalidades Principais
+## 🔥 Core Features
 
-### 🟠 Biblioteca Unificada em 2 Níveis
-* **Organização por Console e Jogo:** O scanner agrupa automaticamente arquivos de **Base**, **Update**, **DLC** e **Save** por título e plataforma, ignorando pastas internas de sistema de emuladores (`sdmc`, `nand`, `bios`, `textures`, `shaders`, `cache`, etc.).
-* **Estados de Sincronização ([`RomVault_Client`](./RomVault_Client)):** Cruzamento em tempo real entre o armazenamento local do portátil (`LocalRomScanner`) e o catálogo remoto (`/api/library`), classificando cada jogo como **`LOCAL_ONLY`**, **`CLOUD_ONLY`** ou **`SYNCED`**.
-* **Customização Visual ([`RomVault_Server`](./RomVault_Server)):** Suporte a ícones de consoles em PNG e GIF animado via **Coil** (`ImageDecoderDecoder`), além de filtro para ocultar pastas ou arquivos que não sejam ROMs.
+### 🟠 Two-Level Unified Library
+* **Console & Title Grouping:** Automatically groups **Base**, **Update**, **DLC**, and **Save** files per game and platform while ignoring internal emulator system folders (`sdmc`, `nand`, `bios`, `textures`, `shaders`, `cache`, etc.).
+* **Real-Time Sync States ([`RomVault_Client`](./RomVault_Client)):** Cross-references local handheld storage (`LocalRomScanner`) with the remote server catalog (`/api/library`), tagging every title as **`LOCAL_ONLY`**, **`CLOUD_ONLY`**, or **`SYNCED`**.
+* **Visual Customization ([`RomVault_Server`](./RomVault_Server)):** Supports custom PNG and animated GIF console icons powered by **Coil** (`ImageDecoderDecoder`), along with a filter to hide non-ROM folders and files.
 
-### 🟠 Arquivamento Bidirecional e Transferências Resilientes
-* **Arquivar (Portátil → Servidor):** Envia jogos do portátil para o celular com streaming em buffer de **512 KB**, valida a integridade exata em bytes após o `200 OK` e remove apenas os arquivos de ROM locais para liberar espaço no microSD — mantendo os **Saves** sempre preservados.
-* **Mover para o Portátil (Servidor → Portátil):** Caminho inverso para baixar jogos arquivados de volta ao console e limpar a cópia do servidor após confirmação de integridade.
-* **Fila de Transferência em Segundo Plano:** Execução via `ForegroundService` (`TransferService` e `RomServerService`) com gravação atômica em arquivos temporários `.part`, suporte a `HTTP Range` para retomada, atualização de UI com throttle de 200 ms, rescan assíncrono pós-upload e controles de **Retry** e **Limpar Fila**.
+### 🟠 Bidirectional Archiving & Resilient Transfers
+* **Archive (Handheld → Server):** Uploads games from the handheld to the host device using a **512 KB** streaming buffer, verifies exact byte-size integrity upon `200 OK`, and deletes only the local ROM files to reclaim microSD space — always keeping **Saves** intact on the handheld.
+* **Move to Handheld (Server → Handheld):** Downloads archived titles back to the handheld and cleans up the server copy after verifying file integrity.
+* **Background Transfer Queue:** Powered by Android `ForegroundService` (`TransferService` and `RomServerService`) with atomic `.part` temporary files, `HTTP Range` resume support, 200 ms throttled UI progress updates, asynchronous post-upload library rescans, and **Retry** / **Clear Queue** controls.
 
-### 🟠 Interfaces Dedicadas por Contexto
-* **[`RomVault_Client`](./RomVault_Client):** Navegação 100% operável por D-pad/controle físico (`FocusableCard`, `GameDetailModal`) com indicadores visuais de foco e seleção múltipla em lote.
-* **[`RomVault_Server`](./RomVault_Server):** Interface focada em toque com gerenciamento em lote, atalho na Central de Controle do Android (`RomServerTileService`) e monitor de transferências ativas.
-
-<img src="https://capsule-render.vercel.app/api?type=rect&color=0:EA580C,100:FB923C&height=3" width="100%" />
-
-## 🛡️ Segurança e Hardening
-
-Como ambos os aplicativos utilizam `MANAGE_EXTERNAL_STORAGE` para ler e gravar coleções em diretórios externos, o servidor implementa defesa em profundidade com política **fail-closed**:
-
-1. **Jaula Rígida de Diretório ([`SafePathResolver.kt`](./RomVault_Server/app/src/main/java/com/romvault/app/security/SafePathResolver.kt)):**
-   * Todas as rotas (`/download`, `/upload`, `DELETE /api/file`) passam por um resolvedor central que bloqueia qualquer operação fora de `/storage/emulated/0/ROMs`.
-   * Validação baseada em `java.nio.file.Path.normalize().startsWith(...)` (mitigando *Sibling Directory Bypass*), rejeição de symlinks via `Files.isSymbolicLink` / `toRealPath()` e bloqueio sintático de `..`, contrabarras (`\`), null bytes e encoding residual (`%`).
-   * Cobertura por testes unitários automatizados ([`SafePathResolverTest.kt`](./RomVault_Server/app/src/test/java/com/romvault/app/security/SafePathResolverTest.kt) e [`KtorRomServerTest.kt`](./RomVault_Server/app/src/test/java/com/romvault/app/server/KtorRomServerTest.kt)) contra payloads clássicos de Path Traversal.
-2. **Autenticação e Controle de Sessão:**
-   * Autenticação por PIN via header `X-Vault-PIN` (`PinAuthPlugin`).
-   * **Rate-Limiting / Lockout:** Bloqueio automático de 5 minutos por IP (`429 Too Many Requests`) após 5 tentativas consecutivas de PIN incorreto.
-   * **Auto-Shutdown:** Encerramento automático do servidor HTTP e do serviço em segundo plano após 30 minutos de inatividade sem transferências ativas.
-3. **Sanitização no Cliente ([`TransferService.kt`](./RomVault_Client/app/src/main/java/com/romvault/client/service/TransferService.kt)):**
-   * Sanitização de nomes de arquivos recebidos pela API e validação de contenção no diretório de destino escolhido antes de gravar qualquer byte no portátil.
+### 🟠 Context-Specific Interfaces
+* **[`RomVault_Client`](./RomVault_Client):** 100% D-pad and gamepad navigable UI (`FocusableCard`, `GameDetailModal`) with high-visibility focus indicators and multi-select batch actions.
+* **[`RomVault_Server`](./RomVault_Server):** Touch-friendly management interface featuring batch operations, an Android Quick Settings tile (`RomServerTileService`), and a live transfer monitor.
 
 <img src="https://capsule-render.vercel.app/api?type=rect&color=0:EA580C,100:FB923C&height=3" width="100%" />
 
-## ⚡ Stack Tecnológica
+## 🛡️ Security & Hardening
 
-| Camada | [`RomVault_Client`](./RomVault_Client) | [`RomVault_Server`](./RomVault_Server) |
+Because both apps request `MANAGE_EXTERNAL_STORAGE` to read and write game collections across external storage, the server enforces defense-in-depth with a strict **fail-closed** policy:
+
+1. **Hardened Directory Jail ([`SafePathResolver.kt`](./RomVault_Server/app/src/main/java/com/romvault/app/security/SafePathResolver.kt)):**
+   * All file routes (`/download`, `/upload`, `DELETE /api/file`) are routed through a central path resolver that denies any read, write, or delete operation outside `/storage/emulated/0/ROMs`.
+   * Uses `java.nio.file.Path.normalize().startsWith(...)` (preventing *Sibling Directory Bypass*), rejects symlinks via `Files.isSymbolicLink` / `toRealPath()`, and blocks `..`, backslashes (`\`), null bytes, and residual URL encoding (`%`).
+   * Covered by automated JUnit tests ([`SafePathResolverTest.kt`](./RomVault_Server/app/src/test/java/com/romvault/app/security/SafePathResolverTest.kt) and [`KtorRomServerTest.kt`](./RomVault_Server/app/src/test/java/com/romvault/app/server/KtorRomServerTest.kt)) against classic Path Traversal payloads.
+2. **Authentication & Session Controls:**
+   * PIN authentication via the `X-Vault-PIN` header (`PinAuthPlugin`).
+   * **Rate-Limiting / Lockout:** Automatically locks out a client IP for 5 minutes (`429 Too Many Requests`) after 5 consecutive failed PIN attempts.
+   * **Auto-Shutdown:** Automatically stops the Ktor server and foreground service after 30 minutes of inactivity with no active transfers.
+3. **Client-Side Path Sanitization ([`TransferService.kt`](./RomVault_Client/app/src/main/java/com/romvault/client/service/TransferService.kt)):**
+   * Sanitizes incoming filenames from the server API and enforces directory containment within the user-selected destination folder before writing any bytes to disk.
+
+<img src="https://capsule-render.vercel.app/api?type=rect&color=0:EA580C,100:FB923C&height=3" width="100%" />
+
+## ⚡ Tech Stack
+
+| Layer | [`RomVault_Client`](./RomVault_Client) | [`RomVault_Server`](./RomVault_Server) |
 | :--- | :--- | :--- |
-| **Linguagem & UI** | Kotlin, Jetpack Compose, Material 3 | Kotlin, Jetpack Compose, Material 3 |
-| **Rede & API** | OkHttp, Kotlinx Serialization | Ktor Server (CIO), ContentNegotiation |
-| **Descoberta Local** | Android NSD (`NsdManager`) | Android NSD (`NsdBroadcaster`) |
+| **Language & UI** | Kotlin, Jetpack Compose, Material 3 | Kotlin, Jetpack Compose, Material 3 |
+| **Networking & API** | OkHttp, Kotlinx Serialization | Ktor Server (CIO), ContentNegotiation |
+| **Local Discovery** | Android NSD (`NsdManager`) | Android NSD (`NsdBroadcaster`) |
 | **Background** | `TransferService` (`ForegroundService`) | `RomServerService` + `TileService` |
-| **Mídia & Ícones** | Coil Compose + Coil GIF | Coil Compose + Coil GIF |
-| **Testes** | JUnit 4 | JUnit 4 (`SafePathResolverTest`, `KtorRomServerTest`) |
+| **Media & Icons** | Coil Compose + Coil GIF | Coil Compose + Coil GIF |
+| **Testing** | JUnit 4 | JUnit 4 (`SafePathResolverTest`, `KtorRomServerTest`) |
 
 <img src="https://capsule-render.vercel.app/api?type=rect&color=0:EA580C,100:FB923C&height=3" width="100%" />
 
-## 📂 Estrutura do Repositório
+## 📂 Repository Structure
 
 ```text
 RomVault/
-├── RomVault_Client/               # Aplicativo cliente (AYN Thor / portáteis Android)
+├── RomVault_Client/               # Client app (AYN Thor / Android handhelds)
 │   └── app/src/main/java/com/romvault/client/
-│       ├── data/                  # Modelos unificados, NSD, OkHttp client, scanner local e prefs
-│       ├── service/               # TransferService (fila de download/upload e arquivamento)
-│       ├── ui/                    # Telas Compose, modais e componentes focáveis por controle
-│       └── utils/                 # Loader de imagens Coil, catálogo de ícones e storage
+│       ├── data/                  # Unified models, NSD, OkHttp client, local scanner & prefs
+│       ├── service/               # TransferService (download/upload queue & archiving)
+│       ├── ui/                    # Compose screens, modals & gamepad-focusable components
+│       └── utils/                 # Coil image loader, console icon catalog & storage helpers
 │
-└── RomVault_Server/               # Aplicativo servidor (Host Android)
+└── RomVault_Server/               # Server app (Android storage host)
     ├── app/src/main/java/com/romvault/app/
-    │   ├── data/                  # Scanner de catálogo, modelos e preferências
-    │   ├── network/               # NsdBroadcaster e utilitários de IP local
-    │   ├── security/              # SafePathResolver (jaula em /storage/emulated/0/ROMs)
-    │   ├── server/                # KtorRomServer, PinAuthPlugin e StreamingUtils
-    │   ├── service/               # RomServerService (auto-shutdown) e RomServerTileService
-    │   └── ui/                    # Interface Compose de gerenciamento de consoles e ROMs
+    │   ├── data/                  # Catalog scanner, models & preferences
+    │   ├── network/               # NsdBroadcaster & local IP utilities
+    │   ├── security/              # SafePathResolver (hard jail in /storage/emulated/0/ROMs)
+    │   ├── server/                # KtorRomServer, PinAuthPlugin & StreamingUtils
+    │   ├── service/               # RomServerService (auto-shutdown) & RomServerTileService
+    │   └── ui/                    # Compose management interface for consoles & ROMs
     └── app/src/test/java/com/romvault/app/
-        ├── security/              # Testes unitários de Path Traversal e symlinks
-        └── server/                # Testes de rotas e autenticação Ktor
+        ├── security/              # Unit tests for Path Traversal & symlink defenses
+        └── server/                # Unit tests for Ktor routes & PIN authentication
 ```
 
 <img src="https://capsule-render.vercel.app/api?type=rect&color=0:EA580C,100:FB923C&height=3" width="100%" />
 
-## 🚀 Como Compilar e Testar
+## 🚀 Building & Testing
 
-### Pré-requisitos
-* Android Studio (Ladybug ou superior) com **JDK 17**
+### Prerequisites
+* Android Studio (Ladybug or newer) with **JDK 17**
 * Android SDK 34+
-* Ambos os dispositivos conectados à mesma rede local Wi-Fi (ou via Hotspot direto do celular para o portátil)
+* Both devices connected to the same local Wi-Fi network (or via the host phone's Wi-Fi Hotspot)
 
-### Build via Linha de Comando
+### Build from Command Line
 
 ```bash
-# Compilar o APK de debug do Servidor e rodar os testes de segurança
+# Run security unit tests and build the Server debug APK
 cd RomVault_Server
 ./gradlew testDebugUnitTest assembleDebug
 
-# Compilar o APK de debug do Cliente
+# Build the Client debug APK
 cd ../RomVault_Client
 ./gradlew assembleDebug
 ```
 
-Os APKs gerados ficam disponíveis em `app/build/outputs/apk/debug/` dentro de cada módulo. Ao abrir cada aplicativo pela primeira vez, conceda a permissão de **Acesso a todos os arquivos** (`MANAGE_EXTERNAL_STORAGE`) e desative restrições de bateria no aparelho servidor para evitar quedas durante transferências longas.
+Generated APKs are placed under `app/build/outputs/apk/debug/` in each module. On first launch, grant **All files access** (`MANAGE_EXTERNAL_STORAGE`) on both devices and disable battery optimizations on the server device to prevent background throttling during large transfers.
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:EA580C,50:F97316,100:FB923C&height=110&section=footer" width="100%" alt="RomVault Footer" />
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:EA580C,100:FB923C&height=110&section=footer" width="100%" alt="RomVault Footer" />
