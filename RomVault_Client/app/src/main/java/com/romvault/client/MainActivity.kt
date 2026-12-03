@@ -64,7 +64,7 @@ class MainActivity : ComponentActivity() {
             val path = StorageUtils.getAbsolutePathFromTreeUri(this, uri)
             if (!path.isNullOrBlank()) {
                 viewModel.updateLocalStoragePath(path)
-                Toast.makeText(this, "Pasta de ROMs alterada para: $path", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "ROMs folder changed to: $path", Toast.LENGTH_SHORT).show()
             }
         }
     }

@@ -1,66 +1,66 @@
 # RomVault Client 🎮
 
-**RomVault Client** é um aplicativo Android nativo desenvolvido em **Kotlin** e **Jetpack Compose**, projetado especialmente para consoles portáteis (como **AYN Thor**, Retroid Pocket, Odin, ANBERNIC) com suporte nativo a controles físicos (gamepads D-pad e Bluetooth) e telas landscape.
+**RomVault Client** is a native Android application developed in **Kotlin** and **Jetpack Compose**, designed especially for handheld gaming consoles (such as **AYN Thor**, Retroid Pocket, Odin, ANBERNIC) with native support for physical controls (D-pad and Bluetooth gamepads) and landscape screens.
 
-O app conecta-se automaticamente via rede local (**Wi-Fi / Hotspot / USB Tethering**) ao servidor **RomVault** e realiza o cruzamento em tempo real das bibliotecas de jogos na nuvem e no armazenamento do portátil.
-
----
-
-## 🌟 Funcionalidades Principais
-
-### 1. 🔍 Descoberta Automática na Rede (mDNS)
-- Localização instantânea de servidores RomVault ativos via protocolo `_romvault._tcp`.
-- Autenticação segura com código **PIN** (`X-Vault-PIN`).
-
-### 2. 📂 Biblioteca Organizada em 2 Níveis
-- **Nível 1 (Consoles):** Grid adaptativo exibindo a lista de consoles com ícones em **PNG/GIF animado** (via Coil 2.7.0), quantidade de jogos e tamanho total.
-  - Ícones automáticos integrados ao repositório público do **RetroArch** (`retroarch-assets`).
-  - Personalização de ícones por console (seletor de mídia com suporte a GIF e PNG).
-  - Configuração de pasta exata por console (ex: `Emuladores/3DS/roms`).
-  - Ocultação de consoles e pastas de sistema (`"Não é Console"`).
-- **Nível 2 (Jogos):** Grid com visualização detalhada dos jogos do console selecionado, divididos por estado de sincronização (**Nuvem**, **Local**, **Sincronizado**).
-
-### 3. 🎯 Modo de Seleção Múltipla em Lote
-- Seleção em lote para gerenciamento de grandes coleções (100+ ROMs).
-- Barra superior adaptável com contador de seleção e botão **[Selecionar Todos / Desmarcar Todos]**.
-- Barra inferior flutuante com ações em lote: **Baixar**, **Backup**, **Arquivar / Liberar Espaço**, **Apagar do Servidor** e **Ocultar ("Não é ROM")**.
-
-### 4. ⚡ Motor de Transferência de Alta Velocidade (`TransferService`)
-- Downloads com suporte a retomada (`HTTP Range`) e buffer de **512 KB** para velocidades de 100+ MB/s.
-- Uploads com streaming em chunks de 256/512 KB e zero sobrecarga de memória RAM.
-- **Trava de Integridade:** No arquivamento, os arquivos locais só são removidos se a confirmação do servidor e a validação do tamanho do arquivo forem 100% corretas. Os arquivos de Save locais e remotos nunca são apagados automaticamente.
-- Suporte ao fluxo reverso: **Mover para o Portátil (Baixar e Apagar do Servidor)** e **Apagar do Servidor (Manter só no Portátil)**.
-
-### 5. 🕹️ Mapeamento de Controles Físicos (Gamepad & Toque)
-- **A / Enter / D-pad Center:** Abrir item / Alternar seleção.
-- **B / Back:** Voltar de nível ou cancelar modo de seleção (`BackHandler`).
-- **X / Y / Long Press:** Abrir mini-menu contextual do card focado.
-- **LB / RB (L1 / R1):** Alternar entre as abas *Biblioteca*, *Fila* e *Conexão*.
-- **Destaque Visual de Foco Branco:** Botões de ação em modais e diálogos destacam-se com borda branca e ampliação visual clara quando focados pelo controle.
+The app automatically connects via local network (**Wi-Fi / Hotspot / USB Tethering**) to the **RomVault** server and performs real-time cross-matching of game libraries in the cloud and on the handheld's storage.
 
 ---
 
-## 🚀 Como Compilar o Projeto
+## 🌟 Key Features
 
-1. Abra o projeto **RomVault_Client2** no **Android Studio (Ladybug / 2024.2.1+)**.
-2. Certifique-se de usar JDK 11 ou 17.
-3. Sincronize o projeto com o Gradle.
-4. Execute no terminal do projeto:
+### 1. 🔍 Automatic Network Discovery (mDNS)
+- Instant location of active RomVault servers via `_romvault._tcp` protocol.
+- Secure authentication with **PIN** code (`X-Vault-PIN`).
+
+### 2. 📂 2-Level Organized Library
+- **Level 1 (Consoles):** Adaptive grid displaying the list of consoles with **PNG/animated GIF** icons (via Coil 2.7.0), game count, and total size.
+  - Automatic icons integrated with the public **RetroArch** repository (`retroarch-assets`).
+  - Icon customization per console (media picker supporting GIF and PNG).
+  - Exact folder configuration per console (e.g., `Emulators/3DS/roms`).
+  - Hiding consoles and system folders ("Not a Console").
+- **Level 2 (Games):** Grid with detailed view of games for the selected console, divided by sync state (**Cloud**, **Local**, **Synced**).
+
+### 3. 🎯 Batch Selection Mode
+- Batch selection for managing large collections (100+ ROMs).
+- Adaptable top bar with selection counter and **[Select All / Deselect All]** button.
+- Floating bottom bar with batch actions: **Download**, **Backup**, **Archive / Free Space**, **Delete from Server**, and **Hide ("Not a ROM")**.
+
+### 4. ⚡ High-Speed Transfer Engine (`TransferService`)
+- Resumable downloads (`HTTP Range`) and **512 KB** buffer for 100+ MB/s speeds.
+- Streaming uploads in 256/512 KB chunks with zero RAM overhead.
+- **Integrity Lock:** When archiving, local files are only removed after server confirmation and file size validation are 100% successful. Local and remote Save files are never automatically deleted.
+- Reverse flow support: **Move to Handheld (Download & Delete from Server)** and **Delete from Server (Keep Handheld only)**.
+
+### 5. 🕹️ Physical Controls Mapping (Gamepad & Touch)
+- **A / Enter / D-pad Center:** Open item / Toggle selection.
+- **B / Back:** Go back a level or cancel selection mode (`BackHandler`).
+- **X / Y / Long Press:** Open contextual mini-menu of the focused card.
+- **LB / RB (L1 / R1):** Switch between *Library*, *Queue*, and *Connection* tabs.
+- **White Focus Visual Highlight:** Action buttons in modals and dialogs highlight with a white border and clear visual enlargement when focused by the controller.
+
+---
+
+## 🚀 How to Build the Project
+
+1. Open the project in **Android Studio (Ladybug / 2024.2.1+)**.
+2. Make sure to use JDK 11 or 17.
+3. Sync the project with Gradle.
+4. Run in the project terminal:
    ```bash
    ./gradlew assembleDebug
    ```
-5. O APK gerado estará disponível em:
+5. The generated APK will be available at:
    `app/build/outputs/apk/debug/app-debug.apk`
 
 ---
 
-## 🛠️ Tecnologias Utilizadas
+## 🛠️ Technologies Used
 
-- **Linguagem:** Kotlin 2.0.21
-- **UI Framework:** Jetpack Compose (Material 3) com Compose BOM 2024.10.01
-- **Concorrência:** Kotlin Coroutines & Flow (`StateFlow`, `SharedFlow`)
-- **Rede & Transferências:** OkHttp 4.12.0
-- **Serialização:** `kotlinx.serialization` (JSON)
-- **Carregamento de Imagens & GIFs:** Coil Compose 2.7.0 / Coil GIF 2.7.0
-- **Descoberta de Serviço:** `NsdManager` (mDNS / DNS-SD)
-- **Serviço em Segundo Plano:** Android Foreground Service (`dataSync`), `WakeLock` & `WifiLock`
+- **Language:** Kotlin 2.0.21
+- **UI Framework:** Jetpack Compose (Material 3) with Compose BOM 2024.10.01
+- **Concurrency:** Kotlin Coroutines & Flow (`StateFlow`, `SharedFlow`)
+- **Networking & Transfers:** OkHttp 4.12.0
+- **Serialization:** `kotlinx.serialization` (JSON)
+- **Image & GIF Loading:** Coil Compose 2.7.0 / Coil GIF 2.7.0
+- **Service Discovery:** `NsdManager` (mDNS / DNS-SD)
+- **Background Service:** Android Foreground Service (`dataSync`), `WakeLock` & `WifiLock`

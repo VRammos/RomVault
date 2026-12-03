@@ -229,7 +229,7 @@ fun ServerScreen(
                     onEditPinClick = { showPinDialog = true },
                     onGeneratePinClick = {
                         val newPin = viewModel.generateNewPin()
-                        Toast.makeText(context, "Novo PIN gerado: $newPin", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "New PIN generated: $newPin", Toast.LENGTH_SHORT).show()
                     },
                     onGrantPermissionClick = { grantStoragePermission(context) },
                     onManageHiddenClick = { showHiddenItemsDialog = true }
@@ -428,7 +428,7 @@ fun SegmentedTabSelector(
                 .fillMaxWidth()
                 .padding(4.dp)
         ) {
-            val tabs = listOf("Servidor", "Arquivos")
+            val tabs = listOf("Server", "Files")
             tabs.forEachIndexed { index, title ->
                 val isSelected = selectedTab == index
                 Box(
@@ -500,7 +500,7 @@ fun ServerTabContent(
                 serverPin = serverPin,
                 onCopyUrl = { url ->
                     copyToClipboard(context, "RomVault URL", url)
-                    Toast.makeText(context, "URL copiada para a área de transferência", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "URL copied to clipboard", Toast.LENGTH_SHORT).show()
                 },
                 onEditPinClick = onEditPinClick,
                 onGeneratePinClick = onGeneratePinClick
@@ -536,7 +536,7 @@ fun ServerTabContent(
                         Spacer(modifier = Modifier.width(8.dp))
                         Column {
                             Text(
-                                text = "PORTA DO SERVIDOR",
+                                text = "SERVER PORT",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = TextMuted,
                                 fontSize = 10.sp
@@ -557,12 +557,12 @@ fun ServerTabContent(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Edit,
-                            contentDescription = "Editar Porta",
+                            contentDescription = "Edit Port",
                             tint = CyanNeon,
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text(text = "Alterar", color = CyanNeon)
+                        Text(text = "Change", color = CyanNeon)
                     }
                 }
             }
@@ -579,20 +579,20 @@ fun ServerTabContent(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             imageVector = Icons.Rounded.VisibilityOff,
-                            contentDescription = "Itens Ocultos",
+                            contentDescription = "Hidden Items",
                             tint = AmberNeon,
                             modifier = Modifier.size(22.dp)
                         )
                         Spacer(modifier = Modifier.width(10.dp))
                         Column {
                             Text(
-                                text = "ITENS OCULTOS",
+                                text = "HIDDEN ITEMS",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = TextMuted,
                                 fontSize = 10.sp
                             )
                             Text(
-                                text = "Gerenciar Itens Ocultos ($hiddenCount)",
+                                text = "Manage Hidden Items ($hiddenCount)",
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = TextPrimary,
                                 fontWeight = FontWeight.Bold
@@ -605,7 +605,7 @@ fun ServerTabContent(
                         shape = RoundedCornerShape(12.dp),
                         border = BorderStroke(1.dp, AmberNeon.copy(alpha = 0.5f))
                     ) {
-                        Text(text = "Gerenciar", color = AmberNeon, fontWeight = FontWeight.Bold)
+                        Text(text = "Manage", color = AmberNeon, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -639,7 +639,7 @@ fun ConnectionCard(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "Conexão & Rede",
+                    text = "Connection & Network",
                     style = MaterialTheme.typography.titleMedium,
                     color = TextPrimary,
                     fontWeight = FontWeight.Bold
@@ -674,7 +674,7 @@ fun ConnectionCard(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "ENDEREÇO DO SERVIDOR",
+                    text = "SERVER ADDRESS",
                     style = MaterialTheme.typography.labelMedium,
                     color = TextMuted,
                     fontSize = 10.sp
@@ -694,7 +694,7 @@ fun ConnectionCard(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.ContentCopy,
-                    contentDescription = "Copiar URL",
+                    contentDescription = "Copy URL",
                     tint = CyanNeon,
                     modifier = Modifier.size(20.dp)
                 )
@@ -720,7 +720,7 @@ fun ConnectionCard(
             )
             Spacer(modifier = Modifier.width(6.dp))
             Text(
-                text = "mDNS Ativo: romvault.local",
+                text = "mDNS Active: romvault.local",
                 style = MaterialTheme.typography.labelMedium,
                 color = GreenNeon,
                 fontWeight = FontWeight.SemiBold
@@ -752,13 +752,13 @@ fun ConnectionCard(
                 Spacer(modifier = Modifier.width(10.dp))
                 Column {
                     Text(
-                        text = "PIN DE SEGURANÇA",
+                        text = "SECURITY PIN",
                         style = MaterialTheme.typography.labelMedium,
                         color = TextMuted,
                         fontSize = 10.sp
                     )
                     Text(
-                        text = if (serverPin.isBlank()) "Sem PIN (Público)" else serverPin,
+                        text = if (serverPin.isBlank()) "No PIN (Public)" else serverPin,
                         style = MaterialTheme.typography.bodyLarge,
                         color = TextPrimary,
                         fontWeight = FontWeight.Bold
@@ -770,7 +770,7 @@ fun ConnectionCard(
                 IconButton(onClick = onGeneratePinClick) {
                     Icon(
                         imageVector = Icons.Rounded.AutoFixHigh,
-                        contentDescription = "Gerar PIN Aleatório",
+                        contentDescription = "Generate Random PIN",
                         tint = AmberNeon,
                         modifier = Modifier.size(20.dp)
                     )
@@ -778,7 +778,7 @@ fun ConnectionCard(
                 IconButton(onClick = onEditPinClick) {
                     Icon(
                         imageVector = Icons.Rounded.Edit,
-                        contentDescription = "Editar PIN",
+                        contentDescription = "Edit PIN",
                         tint = TextSecondary,
                         modifier = Modifier.size(18.dp)
                     )
@@ -811,7 +811,7 @@ fun RootFolderSelectorCard(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "Pasta de ROMs",
+                    text = "ROMs Folder",
                     style = MaterialTheme.typography.titleMedium,
                     color = TextPrimary,
                     fontWeight = FontWeight.Bold
@@ -821,7 +821,7 @@ fun RootFolderSelectorCard(
             IconButton(onClick = onEditFolderClick) {
                 Icon(
                     imageVector = Icons.Rounded.Edit,
-                    contentDescription = "Editar Caminho Manual",
+                    contentDescription = "Edit Manual Path",
                     tint = TextSecondary,
                     modifier = Modifier.size(18.dp)
                 )
@@ -842,7 +842,7 @@ fun RootFolderSelectorCard(
         Spacer(modifier = Modifier.height(4.dp))
 
         Text(
-            text = "$totalGames jogos • ${formatFileSize(totalSizeBytes)}",
+            text = "$totalGames games • ${formatFileSize(totalSizeBytes)}",
             style = MaterialTheme.typography.labelMedium,
             color = CyanNeon,
             fontWeight = FontWeight.Bold
@@ -866,7 +866,7 @@ fun RootFolderSelectorCard(
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = "Selecionar Pasta",
+                text = "Select Folder",
                 fontWeight = FontWeight.Bold
             )
         }
@@ -903,7 +903,7 @@ fun FilesTabLevel1(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            text = "Nenhum console encontrado no catálogo",
+                            text = "No consoles found in catalog",
                             style = MaterialTheme.typography.bodyMedium,
                             color = TextMuted,
                             textAlign = TextAlign.Center
@@ -1030,7 +1030,7 @@ fun ConsoleGridCard(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.MoreVert,
-                        contentDescription = "Opções do Console",
+                        contentDescription = "Console Options",
                         tint = TextSecondary,
                         modifier = Modifier.size(18.dp)
                     )
@@ -1041,7 +1041,7 @@ fun ConsoleGridCard(
                     onDismissRequest = { showMenu = false }
                 ) {
                     DropdownMenuItem(
-                        text = { Text("Escolher Ícone (PNG / GIF)") },
+                        text = { Text("Choose Icon (PNG / GIF)") },
                         onClick = {
                             showMenu = false
                             onChooseIcon()
@@ -1049,7 +1049,7 @@ fun ConsoleGridCard(
                     )
                     if (!customIconPath.isNullOrBlank()) {
                         DropdownMenuItem(
-                            text = { Text("Restaurar Ícone Padrão") },
+                            text = { Text("Restore Default Icon") },
                             onClick = {
                                 showMenu = false
                                 onRestoreIcon()
@@ -1057,7 +1057,7 @@ fun ConsoleGridCard(
                         )
                     }
                     DropdownMenuItem(
-                        text = { Text("Não é Console (Ocultar)", color = RedNeon) },
+                        text = { Text("Not a Console (Hide)", color = RedNeon) },
                         onClick = {
                             showMenu = false
                             onHideConsole()
@@ -1081,7 +1081,7 @@ fun ConsoleGridCard(
         Spacer(modifier = Modifier.height(2.dp))
 
         Text(
-            text = "$gameCount jogos • ${formatFileSize(totalSize)}",
+            text = "$gameCount games • ${formatFileSize(totalSize)}",
             style = MaterialTheme.typography.labelMedium,
             color = CyanNeon,
             fontSize = 11.sp,
@@ -1149,7 +1149,7 @@ fun FilesTabLevel2(
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = "Voltar",
+                            contentDescription = "Back",
                             tint = CyanNeon
                         )
                     }
@@ -1183,7 +1183,7 @@ fun FilesTabLevel2(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Checklist,
-                        contentDescription = "Modo Seleção",
+                        contentDescription = "Selection Mode",
                         tint = CyanNeon
                     )
                 }
@@ -1209,13 +1209,13 @@ fun FilesTabLevel2(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Close,
-                            contentDescription = "Cancelar Seleção",
+                            contentDescription = "Cancel Selection",
                             tint = TextPrimary
                         )
                     }
                     Column {
                         Text(
-                            text = "${selectedGames.size} selecionados",
+                            text = "${selectedGames.size} selected",
                             style = MaterialTheme.typography.bodyMedium,
                             color = TextPrimary,
                             fontWeight = FontWeight.Bold
@@ -1239,7 +1239,7 @@ fun FilesTabLevel2(
                     }
                 ) {
                     Text(
-                        text = if (selectedGames.size == consoleLibrary.games.size) "Limpar" else "Selecionar Todos",
+                        text = if (selectedGames.size == consoleLibrary.games.size) "Clear" else "Select All",
                         color = CyanNeon,
                         fontWeight = FontWeight.Bold
                     )
@@ -1315,7 +1315,7 @@ fun FilesTabLevel2(
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Ocultar", color = AmberNeon, fontWeight = FontWeight.Bold)
+                        Text("Hide", color = AmberNeon, fontWeight = FontWeight.Bold)
                     }
 
                     Button(
@@ -1330,7 +1330,7 @@ fun FilesTabLevel2(
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Apagar", fontWeight = FontWeight.Bold)
+                        Text("Delete", fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -1423,7 +1423,7 @@ fun Level2GameCard(
                     IconButton(onClick = { showMenu = true }) {
                         Icon(
                             imageVector = Icons.Rounded.MoreVert,
-                            contentDescription = "Opções do Jogo",
+                            contentDescription = "Game Options",
                             tint = TextSecondary,
                             modifier = Modifier.size(20.dp)
                         )
@@ -1434,14 +1434,14 @@ fun Level2GameCard(
                         onDismissRequest = { showMenu = false }
                     ) {
                         DropdownMenuItem(
-                            text = { Text("Não é ROM (Ocultar)") },
+                            text = { Text("Not a ROM (Hide)") },
                             onClick = {
                                 showMenu = false
                                 onHideGame()
                             }
                         )
                         DropdownMenuItem(
-                            text = { Text("Apagar do Celular", color = RedNeon) },
+                            text = { Text("Delete from Device", color = RedNeon) },
                             onClick = {
                                 showMenu = false
                                 onDeleteGame()
@@ -1502,7 +1502,7 @@ fun DeleteConfirmationDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = "Confirmar Exclusão",
+                text = "Confirm Deletion",
                 style = MaterialTheme.typography.titleLarge,
                 color = TextPrimary,
                 fontWeight = FontWeight.Bold
@@ -1512,16 +1512,16 @@ fun DeleteConfirmationDialog(
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
                     text = if (gamesToDelete.size == 1) {
-                        "Deseja apagar o jogo \"${gamesToDelete.first().gameName}\" do celular?"
+                        "Do you want to delete the game \"${gamesToDelete.first().gameName}\" from the device?"
                     } else {
-                        "Deseja apagar ${gamesToDelete.size} jogos selecionados do celular?"
+                        "Do you want to delete ${gamesToDelete.size} selected games from the device?"
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     color = TextPrimary
                 )
 
                 Text(
-                    text = "Total: $totalFilesCount arquivo(s) • ${formatFileSize(totalSizeBytes)}",
+                    text = "Total: $totalFilesCount file(s) • ${formatFileSize(totalSizeBytes)}",
                     style = MaterialTheme.typography.labelMedium,
                     color = RedNeon,
                     fontWeight = FontWeight.Bold
@@ -1545,7 +1545,7 @@ fun DeleteConfirmationDialog(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = "Manter arquivos de Save",
+                            text = "Keep Save files",
                             style = MaterialTheme.typography.bodyMedium,
                             color = TextPrimary,
                             fontWeight = FontWeight.SemiBold
@@ -1560,12 +1560,12 @@ fun DeleteConfirmationDialog(
                 colors = ButtonDefaults.buttonColors(containerColor = RedNeon, contentColor = Color.White),
                 shape = RoundedCornerShape(12.dp)
             ) {
-                Text("Apagar", fontWeight = FontWeight.Bold)
+                Text("Delete", fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancelar", color = TextMuted)
+                Text("Cancel", color = TextMuted)
             }
         },
         containerColor = DarkSurface,
@@ -1587,7 +1587,7 @@ fun HiddenItemsDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = "Gerenciar Itens Ocultos",
+                text = "Manage Hidden Items",
                 style = MaterialTheme.typography.titleLarge,
                 color = TextPrimary,
                 fontWeight = FontWeight.Bold
@@ -1616,7 +1616,7 @@ fun HiddenItemsDialog(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "Emuladores (${hiddenConsoles.size})",
+                            text = "Emulators (${hiddenConsoles.size})",
                             style = MaterialTheme.typography.labelMedium,
                             color = if (selectedTab == 0) Color.Black else TextSecondary,
                             fontWeight = FontWeight.Bold
@@ -1633,7 +1633,7 @@ fun HiddenItemsDialog(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "Jogos (${hiddenGames.size})",
+                            text = "Games (${hiddenGames.size})",
                             style = MaterialTheme.typography.labelMedium,
                             color = if (selectedTab == 1) Color.Black else TextSecondary,
                             fontWeight = FontWeight.Bold
@@ -1647,7 +1647,7 @@ fun HiddenItemsDialog(
                     0 -> {
                         if (hiddenConsoles.isEmpty()) {
                             Text(
-                                text = "Nenhum emulador/console oculto",
+                                text = "No hidden emulators/consoles",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = TextMuted,
                                 modifier = Modifier.padding(vertical = 16.dp)
@@ -1684,7 +1684,7 @@ fun HiddenItemsDialog(
                                                 modifier = Modifier.size(16.dp)
                                             )
                                             Spacer(modifier = Modifier.width(4.dp))
-                                            Text("Restaurar", color = CyanNeon, fontSize = 12.sp)
+                                            Text("Restore", color = CyanNeon, fontSize = 12.sp)
                                         }
                                     }
                                 }
@@ -1694,7 +1694,7 @@ fun HiddenItemsDialog(
                     1 -> {
                         if (hiddenGames.isEmpty()) {
                             Text(
-                                text = "Nenhum jogo oculto",
+                                text = "No hidden games",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = TextMuted,
                                 modifier = Modifier.padding(vertical = 16.dp)
@@ -1733,7 +1733,7 @@ fun HiddenItemsDialog(
                                                 modifier = Modifier.size(16.dp)
                                             )
                                             Spacer(modifier = Modifier.width(4.dp))
-                                            Text("Restaurar", color = CyanNeon, fontSize = 12.sp)
+                                            Text("Restore", color = CyanNeon, fontSize = 12.sp)
                                         }
                                     }
                                 }
@@ -1745,7 +1745,7 @@ fun HiddenItemsDialog(
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text("Concluir", color = CyanNeon, fontWeight = FontWeight.Bold)
+                Text("Done", color = CyanNeon, fontWeight = FontWeight.Bold)
             }
         },
         containerColor = DarkSurface,
@@ -1764,13 +1764,13 @@ fun ActiveTransfersSection(transfers: List<TransferProgress>) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     imageVector = Icons.Rounded.SwapVert,
-                    contentDescription = "Transferências Ativas",
+                    contentDescription = "Active Transfers",
                     tint = BlueNeon,
                     modifier = Modifier.size(22.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "Transferências Ativas",
+                    text = "Active Transfers",
                     style = MaterialTheme.typography.titleMedium,
                     color = TextPrimary,
                     fontWeight = FontWeight.Bold
@@ -1782,7 +1782,7 @@ fun ActiveTransfersSection(transfers: List<TransferProgress>) {
                 color = DarkSurfaceVariant
             ) {
                 Text(
-                    text = "${transfers.size} Ativas",
+                    text = "${transfers.size} Active",
                     style = MaterialTheme.typography.labelMedium,
                     color = BlueNeon,
                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
@@ -1801,7 +1801,7 @@ fun ActiveTransfersSection(transfers: List<TransferProgress>) {
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "Nenhuma transferência ativa",
+                    text = "No active transfers",
                     style = MaterialTheme.typography.bodyMedium,
                     color = TextMuted
                 )
@@ -1875,7 +1875,7 @@ fun TransferItemRow(transfer: TransferProgress) {
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = "${formatFileSize(transfer.bytesTransferred)} / ${if (transfer.totalBytes > 0) formatFileSize(transfer.totalBytes) else "Desc."}",
+                text = "${formatFileSize(transfer.bytesTransferred)} / ${if (transfer.totalBytes > 0) formatFileSize(transfer.totalBytes) else "Unknown"}",
                 style = MaterialTheme.typography.labelSmall,
                 color = TextMuted
             )
@@ -1952,7 +1952,7 @@ fun GameDetailsBottomSheet(
             }
 
             Text(
-                text = "Arquivos (${allFiles.size})",
+                text = "Files (${allFiles.size})",
                 style = MaterialTheme.typography.titleMedium,
                 color = TextPrimary,
                 fontWeight = FontWeight.Bold
@@ -2062,13 +2062,13 @@ fun PermissionBannerCard(
                 Spacer(modifier = Modifier.width(10.dp))
                 Column {
                     Text(
-                        text = "Permissão Necessária",
+                        text = "Permission Required",
                         style = MaterialTheme.typography.titleMedium,
                         color = TextPrimary,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "Conceda acesso a todos os arquivos para escanear ROMs.",
+                        text = "Grant all files access to scan ROMs.",
                         style = MaterialTheme.typography.bodySmall,
                         color = TextSecondary
                     )
@@ -2080,7 +2080,7 @@ fun PermissionBannerCard(
                 colors = ButtonDefaults.buttonColors(containerColor = RedNeon, contentColor = Color.White),
                 shape = RoundedCornerShape(10.dp)
             ) {
-                Text("Permitir", fontWeight = FontWeight.Bold)
+                Text("Allow", fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -2096,12 +2096,12 @@ fun EditFolderDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Caminho Manual da Pasta", color = TextPrimary) },
+        title = { Text("Manual Folder Path", color = TextPrimary) },
         text = {
             OutlinedTextField(
                 value = textValue,
                 onValueChange = { textValue = it },
-                label = { Text("Caminho no Dispositivo") },
+                label = { Text("Device Path") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
                 colors = OutlinedTextFieldDefaults.colors(
@@ -2117,12 +2117,12 @@ fun EditFolderDialog(
                 onClick = { onConfirm(textValue) },
                 colors = ButtonDefaults.buttonColors(containerColor = CyanNeon, contentColor = Color.Black)
             ) {
-                Text("Salvar", fontWeight = FontWeight.Bold)
+                Text("Save", fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancelar", color = TextMuted)
+                Text("Cancel", color = TextMuted)
             }
         },
         containerColor = DarkSurface,
@@ -2140,12 +2140,12 @@ fun EditPortDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Porta do Servidor", color = TextPrimary) },
+        title = { Text("Server Port", color = TextPrimary) },
         text = {
             OutlinedTextField(
                 value = textValue,
                 onValueChange = { textValue = it },
-                label = { Text("Porta (Ex: 8080)") },
+                label = { Text("Port (e.g., 8080)") },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 modifier = Modifier.fillMaxWidth(),
@@ -2165,12 +2165,12 @@ fun EditPortDialog(
                 },
                 colors = ButtonDefaults.buttonColors(containerColor = CyanNeon, contentColor = Color.Black)
             ) {
-                Text("Salvar", fontWeight = FontWeight.Bold)
+                Text("Save", fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancelar", color = TextMuted)
+                Text("Cancel", color = TextMuted)
             }
         },
         containerColor = DarkSurface,
@@ -2188,13 +2188,13 @@ fun EditPinDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("PIN de Segurança", color = TextPrimary) },
+        title = { Text("Security PIN", color = TextPrimary) },
         text = {
             Column {
                 OutlinedTextField(
                     value = textValue,
                     onValueChange = { textValue = it },
-                    label = { Text("PIN (Deixe em branco para público)") },
+                    label = { Text("PIN (Leave blank for public)") },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth(),
@@ -2212,12 +2212,12 @@ fun EditPinDialog(
                 onClick = { onConfirm(textValue.trim()) },
                 colors = ButtonDefaults.buttonColors(containerColor = AmberNeon, contentColor = Color.Black)
             ) {
-                Text("Salvar", fontWeight = FontWeight.Bold)
+                Text("Save", fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancelar", color = TextMuted)
+                Text("Cancel", color = TextMuted)
             }
         },
         containerColor = DarkSurface,

@@ -344,13 +344,13 @@ private fun ConsoleGridLevel1(
     onHideConsole: (String) -> Unit,
     onGoToConnectionTab: () -> Unit
 ) {
-    val originOptions = listOf("Todos", "Nuvem", "Local", "Sincronizados")
+    val originOptions = listOf("All", "Cloud", "Local", "Synced")
 
     val filteredSummaries = summaries.filter { summary ->
         when (selectedOrigin) {
-            "Nuvem" -> summary.cloudCount > 0
+            "Cloud" -> summary.cloudCount > 0
             "Local" -> summary.localCount > 0
-            "Sincronizados" -> summary.syncedCount > 0
+            "Synced" -> summary.syncedCount > 0
             else -> true
         }
     }
@@ -371,7 +371,7 @@ private fun ConsoleGridLevel1(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Origem:", style = MaterialTheme.typography.bodyMedium, color = TextSecondary, fontWeight = FontWeight.Bold)
+            Text("Origin:", style = MaterialTheme.typography.bodyMedium, color = TextSecondary, fontWeight = FontWeight.Bold)
             originOptions.forEach { option ->
                 FilterChip(
                     selected = selectedOrigin == option,
@@ -401,7 +401,7 @@ private fun ConsoleGridLevel1(
                     )
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
-                        text = if (connectionState is ConnectionState.Disconnected) "Desconectado do servidor RomVault" else "Nenhum console encontrado",
+                        text = if (connectionState is ConnectionState.Disconnected) "Disconnected from RomVault server" else "No consoles found",
                         style = MaterialTheme.typography.bodyLarge,
                         color = TextSecondary
                     )
@@ -414,7 +414,7 @@ private fun ConsoleGridLevel1(
                         ) {
                             Icon(Icons.Default.Router, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Ir para a Aba Conexão", fontWeight = FontWeight.Bold)
+                            Text("Go to Connection Tab", fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -530,7 +530,7 @@ private fun ConsoleCard(
                 ) {
                     Icon(
                         imageVector = Icons.Default.MoreVert,
-                        contentDescription = "Opções",
+                        contentDescription = "Options",
                         tint = TextSecondary
                     )
                 }
@@ -550,7 +550,7 @@ private fun ConsoleCard(
             Spacer(modifier = Modifier.height(4.dp))
 
             Text(
-                text = "${summary.gameCount} jogos • ${StorageUtils.formatFileSize(summary.totalSizeBytes)}",
+                text = "${summary.gameCount} games • ${StorageUtils.formatFileSize(summary.totalSizeBytes)}",
                 style = MaterialTheme.typography.bodyMedium,
                 color = TextSecondary
             )
@@ -558,8 +558,8 @@ private fun ConsoleCard(
             Spacer(modifier = Modifier.height(8.dp))
 
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (summary.cloudCount > 0) CompactBadge("${summary.cloudCount} Nuvem", StatusMint)
-                if (summary.syncedCount > 0) CompactBadge("${summary.syncedCount} Sinc.", StatusPurple)
+                if (summary.cloudCount > 0) CompactBadge("${summary.cloudCount} Cloud", StatusMint)
+                if (summary.syncedCount > 0) CompactBadge("${summary.syncedCount} Synced", StatusPurple)
                 if (summary.localCount > 0) CompactBadge("${summary.localCount} Local", StatusBlue)
             }
         }
@@ -587,13 +587,13 @@ private fun GamesGridLevel2(
     onHideGame: (UnifiedGame) -> Unit
 ) {
     val context = LocalContext.current
-    val originOptions = listOf("Todos", "Nuvem", "Local", "Sincronizados")
+    val originOptions = listOf("All", "Cloud", "Local", "Synced")
 
     val filteredGames = games.filter { game ->
         when (selectedOrigin) {
-            "Nuvem" -> game.syncState == GameSyncState.CLOUD_ONLY
+            "Cloud" -> game.syncState == GameSyncState.CLOUD_ONLY
             "Local" -> game.syncState == GameSyncState.LOCAL_ONLY
-            "Sincronizados" -> game.syncState == GameSyncState.SYNCED
+            "Synced" -> game.syncState == GameSyncState.SYNCED
             else -> true
         }
     }
@@ -623,7 +623,7 @@ private fun GamesGridLevel2(
                         IconButton(onClick = onExitSelectionMode) {
                             Icon(
                                 imageVector = Icons.Default.Close,
-                                contentDescription = "Cancelar Seleção",
+                                contentDescription = "Cancel Selection",
                                 tint = TextSecondary
                             )
                         }
@@ -631,7 +631,7 @@ private fun GamesGridLevel2(
 
                         Column {
                             Text(
-                                text = "${selectedGameKeys.size} selecionados",
+                                text = "${selectedGameKeys.size} selected",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = CyanPrimary
@@ -657,7 +657,7 @@ private fun GamesGridLevel2(
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text(if (allSelected) "Desmarcar Todos" else "Selecionar Todos")
+                        Text(if (allSelected) "Deselect All" else "Select All")
                     }
                 } else {
                     // Normal Header outside Selection Mode
@@ -665,7 +665,7 @@ private fun GamesGridLevel2(
                         IconButton(onClick = onBackToConsoles) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = "Voltar",
+                                contentDescription = "Back",
                                 tint = CyanPrimary
                             )
                         }
@@ -713,7 +713,7 @@ private fun GamesGridLevel2(
                             )
                             val totalSize = games.sumOf { it.totalSizeBytes }
                             Text(
-                                text = "${games.size} jogos • ${StorageUtils.formatFileSize(totalSize)}",
+                                text = "${games.size} games • ${StorageUtils.formatFileSize(totalSize)}",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = TextSecondary
                             )
@@ -752,7 +752,7 @@ private fun GamesGridLevel2(
                         ) {
                             Icon(Icons.Default.Checklist, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Selecionar", fontWeight = FontWeight.Bold)
+                            Text("Select", fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -763,7 +763,7 @@ private fun GamesGridLevel2(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("Nenhum jogo nesta categoria", style = MaterialTheme.typography.bodyLarge, color = TextSecondary)
+                    Text("No games in this category", style = MaterialTheme.typography.bodyLarge, color = TextSecondary)
                 }
             } else {
                 LazyVerticalGrid(
@@ -865,7 +865,7 @@ private fun GameGridCard(
                 if (isSelectionMode) {
                     Icon(
                         imageVector = if (isSelected) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
-                        contentDescription = "Selecionado",
+                        contentDescription = "Selected",
                         tint = if (isSelected) CyanPrimary else TextMuted,
                         modifier = Modifier.size(24.dp)
                     )
@@ -876,7 +876,7 @@ private fun GameGridCard(
                     ) {
                         Icon(
                             imageVector = Icons.Default.MoreVert,
-                            contentDescription = "Opções",
+                            contentDescription = "Options",
                             tint = TextSecondary
                         )
                     }
@@ -955,7 +955,7 @@ private fun BatchActionBar(
                 ) {
                     Icon(Icons.Default.CloudDownload, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("Baixar", fontWeight = FontWeight.Bold)
+                    Text("Download", fontWeight = FontWeight.Bold)
                 }
             }
 
@@ -981,7 +981,7 @@ private fun BatchActionBar(
                 ) {
                     Icon(Icons.Default.FolderZip, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("Arquivar", fontWeight = FontWeight.Bold)
+                    Text("Archive", fontWeight = FontWeight.Bold)
                 }
             }
 
@@ -994,7 +994,7 @@ private fun BatchActionBar(
                 ) {
                     Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("Apagar Servidor", fontWeight = FontWeight.Bold)
+                    Text("Delete Server", fontWeight = FontWeight.Bold)
                 }
             }
 
@@ -1006,7 +1006,7 @@ private fun BatchActionBar(
             ) {
                 Icon(Icons.Default.VisibilityOff, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(modifier = Modifier.width(4.dp))
-                Text("Ocultar", fontWeight = FontWeight.Bold)
+                Text("Hide", fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -1039,7 +1039,7 @@ private fun ConsoleMiniMenuDialog(
                     .padding(18.dp)
             ) {
                 Text(
-                    text = "Opções para $console",
+                    text = "Options for $console",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = CyanPrimary
@@ -1054,7 +1054,7 @@ private fun ConsoleMiniMenuDialog(
                 ) {
                     Icon(Icons.Default.Image, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Escolher Ícone Personalizado (PNG / GIF)")
+                    Text("Choose Custom Icon (PNG / GIF)")
                 }
 
                 if (customIconPath != null) {
@@ -1065,7 +1065,7 @@ private fun ConsoleMiniMenuDialog(
                     ) {
                         Icon(Icons.Default.Restore, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Restaurar Ícone Padrão", color = TextSecondary)
+                        Text("Restore Default Icon", color = TextSecondary)
                     }
                 }
 
@@ -1079,12 +1079,12 @@ private fun ConsoleMiniMenuDialog(
                 ) {
                     Icon(Icons.Default.Folder, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Definir Pasta Exata das ROMs")
+                    Text("Set Exact ROMs Folder")
                 }
 
                 if (!customFolderPath.isNullOrBlank()) {
                     Text(
-                        text = "Pasta atual: $customFolderPath",
+                        text = "Current folder: $customFolderPath",
                         style = MaterialTheme.typography.bodyMedium,
                         color = TextSecondary,
                         modifier = Modifier.padding(vertical = 4.dp)
@@ -1093,7 +1093,7 @@ private fun ConsoleMiniMenuDialog(
                         onClick = onClearCustomFolder,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Limpar Pasta Customizada", color = TextSecondary)
+                        Text("Clear Custom Folder", color = TextSecondary)
                     }
                 }
 
@@ -1107,7 +1107,7 @@ private fun ConsoleMiniMenuDialog(
                 ) {
                     Icon(Icons.Default.VisibilityOff, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Não é Console (Ocultar)")
+                    Text("Not a Console (Hide)")
                 }
             }
         }
@@ -1148,7 +1148,7 @@ private fun GameMiniMenuDialog(
                 ) {
                     Icon(Icons.Default.VisibilityOff, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Não é ROM (Ocultar Jogo)")
+                    Text("Not a ROM (Hide Game)")
                 }
             }
         }
@@ -1178,7 +1178,7 @@ private fun DownloadConfirmDialog(
                     Icon(Icons.Default.CloudDownload, contentDescription = null, tint = CyanPrimary, modifier = Modifier.size(28.dp))
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(
-                        text = if (info.moveModeDeleteFromServer) "Mover para o Portátil (Baixar e Apagar do Servidor)" else "Confirmar Destino do Download",
+                        text = if (info.moveModeDeleteFromServer) "Move to Handheld (Download & Delete from Server)" else "Confirm Download Destination",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = TextPrimary
@@ -1188,7 +1188,7 @@ private fun DownloadConfirmDialog(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 Text(
-                    text = "Jogo: ${info.game.gameName} (${info.game.console})",
+                    text = "Game: ${info.game.gameName} (${info.game.console})",
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Bold,
                     color = CyanPrimary
@@ -1197,7 +1197,7 @@ private fun DownloadConfirmDialog(
                 Spacer(modifier = Modifier.height(6.dp))
 
                 Text(
-                    text = "${info.filesToDownload.size} arquivo(s) • Total: ${StorageUtils.formatFileSize(info.totalSizeBytes)}",
+                    text = "${info.filesToDownload.size} file(s) • Total: ${StorageUtils.formatFileSize(info.totalSizeBytes)}",
                     style = MaterialTheme.typography.bodyMedium,
                     color = TextSecondary
                 )
@@ -1205,7 +1205,7 @@ private fun DownloadConfirmDialog(
                 if (info.moveModeDeleteFromServer) {
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "Aviso: Após concluir o download sem erros, os arquivos serão excluídos permanentemente do servidor.",
+                        text = "Notice: After completing the download without errors, the files will be permanently deleted from the server.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = StatusAmber,
                         fontWeight = FontWeight.SemiBold
@@ -1221,13 +1221,13 @@ private fun DownloadConfirmDialog(
                     border = androidx.compose.foundation.BorderStroke(1.dp, CardBorderGlass)
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {
-                        Text("Pasta sugerida de destino:", style = MaterialTheme.typography.labelMedium, color = TextMuted)
+                        Text("Suggested destination folder:", style = MaterialTheme.typography.labelMedium, color = TextMuted)
                         Spacer(modifier = Modifier.height(4.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.Folder, contentDescription = null, tint = CyanPrimary, modifier = Modifier.size(20.dp))
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = info.suggestedFolder ?: "Nenhuma pasta selecionada",
+                                text = info.suggestedFolder ?: "No folder selected",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = TextPrimary,
                                 fontWeight = FontWeight.SemiBold,
@@ -1248,14 +1248,14 @@ private fun DownloadConfirmDialog(
                         onClick = onDismiss,
                         modifier = Modifier.weight(1f)
                     ) {
-                        Text("Cancelar", color = TextSecondary)
+                        Text("Cancel", color = TextSecondary)
                     }
 
                     FocusableOutlinedButton(
                         onClick = onChangeFolder,
                         modifier = Modifier.weight(1f)
                     ) {
-                        Text("Alterar Pasta", color = TextPrimary)
+                        Text("Change Folder", color = TextPrimary)
                     }
 
                     FocusableActionButton(
@@ -1264,7 +1264,7 @@ private fun DownloadConfirmDialog(
                         contentColor = BackgroundObsidian,
                         modifier = Modifier.weight(1.2f)
                     ) {
-                        Text("Baixar Aqui", fontWeight = FontWeight.Bold)
+                        Text("Download Here", fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -1294,7 +1294,7 @@ private fun BatchDownloadConfirmDialog(
                     Icon(Icons.Default.CloudDownload, contentDescription = null, tint = CyanPrimary, modifier = Modifier.size(28.dp))
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(
-                        text = "Confirmar Download em Lote",
+                        text = "Confirm Batch Download",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = TextPrimary
@@ -1304,7 +1304,7 @@ private fun BatchDownloadConfirmDialog(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 Text(
-                    text = "${info.selectedGames.size} jogos selecionados • ${info.filesToDownloadCount} arquivo(s)",
+                    text = "${info.selectedGames.size} games selected • ${info.filesToDownloadCount} file(s)",
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Bold,
                     color = CyanPrimary
@@ -1313,7 +1313,7 @@ private fun BatchDownloadConfirmDialog(
                 Spacer(modifier = Modifier.height(6.dp))
 
                 Text(
-                    text = "Tamanho total acumulado: ${StorageUtils.formatFileSize(info.totalSizeBytes)}",
+                    text = "Total cumulative size: ${StorageUtils.formatFileSize(info.totalSizeBytes)}",
                     style = MaterialTheme.typography.bodyMedium,
                     color = TextSecondary
                 )
@@ -1327,13 +1327,13 @@ private fun BatchDownloadConfirmDialog(
                     border = androidx.compose.foundation.BorderStroke(1.dp, CardBorderGlass)
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {
-                        Text("Pasta de destino das ROMs:", style = MaterialTheme.typography.labelMedium, color = TextMuted)
+                        Text("ROMs destination folder:", style = MaterialTheme.typography.labelMedium, color = TextMuted)
                         Spacer(modifier = Modifier.height(4.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.Folder, contentDescription = null, tint = CyanPrimary, modifier = Modifier.size(20.dp))
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = info.suggestedFolder ?: "Nenhuma pasta selecionada",
+                                text = info.suggestedFolder ?: "No folder selected",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = TextPrimary,
                                 fontWeight = FontWeight.SemiBold,
@@ -1354,7 +1354,7 @@ private fun BatchDownloadConfirmDialog(
                         onClick = onDismiss,
                         modifier = Modifier.weight(1f)
                     ) {
-                        Text("Cancelar", color = TextSecondary)
+                        Text("Cancel", color = TextSecondary)
                     }
 
                     FocusableActionButton(
@@ -1363,7 +1363,7 @@ private fun BatchDownloadConfirmDialog(
                         contentColor = BackgroundObsidian,
                         modifier = Modifier.weight(1.5f)
                     ) {
-                        Text("Baixar Todos Aqui", fontWeight = FontWeight.Bold)
+                        Text("Download All Here", fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -1393,7 +1393,7 @@ private fun BatchArchiveConfirmDialog(
                     Icon(Icons.Default.FolderZip, contentDescription = null, tint = StatusAmber, modifier = Modifier.size(28.dp))
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(
-                        text = "Arquivar / Liberar Espaço em Lote",
+                        text = "Batch Archive / Free Space",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = TextPrimary
@@ -1403,7 +1403,7 @@ private fun BatchArchiveConfirmDialog(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 Text(
-                    text = "${info.selectedGames.size} jogos selecionados • Espaço a liberar: ${StorageUtils.formatFileSize(info.totalSizeBytes)}",
+                    text = "${info.selectedGames.size} games selected • Space to free: ${StorageUtils.formatFileSize(info.totalSizeBytes)}",
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Bold,
                     color = StatusAmber
@@ -1412,9 +1412,9 @@ private fun BatchArchiveConfirmDialog(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
-                    text = "• Jogos 'Local' (${info.localOnlyCount}) serão enviados ao servidor e apagados do portátil após verificação de tamanho.\n" +
-                            "• Jogos 'Sincronizados' (${info.syncedCount}) terão apenas as ROMs locais apagadas.\n" +
-                            "• Os arquivos de Save locais NUNCA são apagados.",
+                    text = "• 'Local' games (${info.localOnlyCount}) will be uploaded to the server and deleted from handheld after size verification.\n" +
+                            "• 'Synced' games (${info.syncedCount}) will only have local ROMs deleted.\n" +
+                            "• Local Save files are NEVER deleted.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = TextSecondary
                 )
@@ -1429,7 +1429,7 @@ private fun BatchArchiveConfirmDialog(
                         onClick = onDismiss,
                         modifier = Modifier.weight(1f)
                     ) {
-                        Text("Cancelar", color = TextSecondary)
+                        Text("Cancel", color = TextSecondary)
                     }
 
                     FocusableActionButton(
@@ -1438,7 +1438,7 @@ private fun BatchArchiveConfirmDialog(
                         contentColor = BackgroundObsidian,
                         modifier = Modifier.weight(1.5f)
                     ) {
-                        Text("Sim, Liberar Espaço", fontWeight = FontWeight.Bold)
+                        Text("Yes, Free Space", fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -1470,7 +1470,7 @@ private fun BatchDeleteRemoteConfirmDialog(
                     Icon(Icons.Default.Delete, contentDescription = null, tint = StatusRed, modifier = Modifier.size(28.dp))
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(
-                        text = "Apagar do Servidor em Lote",
+                        text = "Batch Delete from Server",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = TextPrimary
@@ -1480,7 +1480,7 @@ private fun BatchDeleteRemoteConfirmDialog(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 Text(
-                    text = "${info.selectedGames.size} jogos selecionados • ${info.remoteFilesCount} arquivo(s) remotos",
+                    text = "${info.selectedGames.size} games selected • ${info.remoteFilesCount} remote file(s)",
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Bold,
                     color = StatusRed
@@ -1489,7 +1489,7 @@ private fun BatchDeleteRemoteConfirmDialog(
                 Spacer(modifier = Modifier.height(6.dp))
 
                 Text(
-                    text = "Tamanho total a remover do servidor: ${StorageUtils.formatFileSize(info.totalSizeBytes)}",
+                    text = "Total size to remove from server: ${StorageUtils.formatFileSize(info.totalSizeBytes)}",
                     style = MaterialTheme.typography.bodyMedium,
                     color = TextSecondary
                 )
@@ -1506,7 +1506,7 @@ private fun BatchDeleteRemoteConfirmDialog(
                         colors = CheckboxDefaults.colors(checkedColor = CyanPrimary)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Manter Saves no servidor (se existirem)", color = TextPrimary, style = MaterialTheme.typography.bodyMedium)
+                    Text("Keep Saves on server (if present)", color = TextPrimary, style = MaterialTheme.typography.bodyMedium)
                 }
 
                 Spacer(modifier = Modifier.height(18.dp))
@@ -1519,7 +1519,7 @@ private fun BatchDeleteRemoteConfirmDialog(
                         onClick = onDismiss,
                         modifier = Modifier.weight(1f)
                     ) {
-                        Text("Cancelar", color = TextSecondary)
+                        Text("Cancel", color = TextSecondary)
                     }
 
                     FocusableActionButton(
@@ -1528,7 +1528,7 @@ private fun BatchDeleteRemoteConfirmDialog(
                         contentColor = TextPrimary,
                         modifier = Modifier.weight(1.5f)
                     ) {
-                        Text("Sim, Apagar do Servidor", fontWeight = FontWeight.Bold)
+                        Text("Yes, Delete from Server", fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -1566,13 +1566,13 @@ private fun HiddenItemsModal(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Gerenciar Itens Ocultos",
+                        text = "Manage Hidden Items",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         color = TextPrimary
                     )
                     FocusableOutlinedButton(onClick = onDismiss) {
-                        Text("Fechar", color = TextSecondary)
+                        Text("Close", color = TextSecondary)
                     }
                 }
 
@@ -1591,7 +1591,7 @@ private fun HiddenItemsModal(
                     Tab(
                         selected = selectedTab == 1,
                         onClick = { selectedTab = 1 },
-                        text = { Text("Jogos (${hiddenGames.size})", fontWeight = FontWeight.Bold) }
+                        text = { Text("Games (${hiddenGames.size})", fontWeight = FontWeight.Bold) }
                     )
                 }
 
@@ -1600,7 +1600,7 @@ private fun HiddenItemsModal(
                 if (selectedTab == 0) {
                     if (hiddenConsoles.isEmpty()) {
                         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Text("Nenhum console oculto", color = TextSecondary)
+                            Text("No hidden consoles", color = TextSecondary)
                         }
                     } else {
                         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1623,7 +1623,7 @@ private fun HiddenItemsModal(
                                             containerColor = CyanPrimary,
                                             contentColor = BackgroundObsidian
                                         ) {
-                                            Text("Restaurar")
+                                            Text("Restore")
                                         }
                                     }
                                 }
@@ -1633,7 +1633,7 @@ private fun HiddenItemsModal(
                 } else {
                     if (hiddenGames.isEmpty()) {
                         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Text("Nenhum jogo oculto", color = TextSecondary)
+                            Text("No hidden games", color = TextSecondary)
                         }
                     } else {
                         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1658,7 +1658,7 @@ private fun HiddenItemsModal(
                                             containerColor = CyanPrimary,
                                             contentColor = BackgroundObsidian
                                         ) {
-                                            Text("Restaurar")
+                                            Text("Restore")
                                         }
                                     }
                                 }
@@ -1710,9 +1710,9 @@ private fun TopAppBarCompact(
 
                 val (statusColor, statusText) = when (connectionState) {
                     is ConnectionState.Connected -> StatusMint to connectionState.ip
-                    is ConnectionState.Connecting -> StatusAmber to "Conectando..."
-                    is ConnectionState.Error -> StatusRed to "Erro"
-                    is ConnectionState.Disconnected -> TextMuted to "Off-line"
+                    is ConnectionState.Connecting -> StatusAmber to "Connecting..."
+                    is ConnectionState.Error -> StatusRed to "Error"
+                    is ConnectionState.Disconnected -> TextMuted to "Offline"
                 }
 
                 Box(
@@ -1746,14 +1746,14 @@ private fun TopAppBarCompact(
                 Tab(
                     selected = activeTab == 0,
                     onClick = { onTabSelected(0) },
-                    text = { Text("Biblioteca", fontWeight = FontWeight.Bold) }
+                    text = { Text("Library", fontWeight = FontWeight.Bold) }
                 )
                 Tab(
                     selected = activeTab == 1,
                     onClick = { onTabSelected(1) },
                     text = {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("Fila", fontWeight = FontWeight.Bold)
+                            Text("Queue", fontWeight = FontWeight.Bold)
                             if (pendingCount > 0) {
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Box(
@@ -1775,14 +1775,14 @@ private fun TopAppBarCompact(
                 Tab(
                     selected = activeTab == 2,
                     onClick = { onTabSelected(2) },
-                    text = { Text("Conexão", fontWeight = FontWeight.Bold) }
+                    text = { Text("Connection", fontWeight = FontWeight.Bold) }
                 )
             }
 
             IconButton(onClick = onRefresh) {
                 Icon(
                     imageVector = Icons.Default.Refresh,
-                    contentDescription = "Atualizar",
+                    contentDescription = "Refresh",
                     tint = TextPrimary
                 )
             }
@@ -1805,9 +1805,9 @@ private fun CompactBadge(text: String, color: Color) {
 @Composable
 private fun BadgeStatus(syncState: GameSyncState) {
     val (text, color) = when (syncState) {
-        GameSyncState.CLOUD_ONLY -> "Nuvem" to StatusMint
+        GameSyncState.CLOUD_ONLY -> "Cloud" to StatusMint
         GameSyncState.LOCAL_ONLY -> "Local" to StatusBlue
-        GameSyncState.SYNCED -> "Sincronizado" to StatusPurple
+        GameSyncState.SYNCED -> "Synced" to StatusPurple
     }
 
     Box(
@@ -1855,7 +1855,7 @@ private fun TransfersTabContent(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Fila de Transferências",
+                text = "Transfer Queue",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 color = TextPrimary
@@ -1870,7 +1870,7 @@ private fun TransfersTabContent(
                 ) {
                     Icon(Icons.Default.Cancel, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("Cancelar Todas")
+                    Text("Cancel All")
                 }
             }
         }
@@ -1883,7 +1883,7 @@ private fun TransfersTabContent(
         ) {
             if (activeTask != null) {
                 item {
-                    Text("TRANSFERÊNCIA ATIVA", style = MaterialTheme.typography.labelMedium, color = CyanPrimary, fontWeight = FontWeight.Bold)
+                    Text("ACTIVE TRANSFER", style = MaterialTheme.typography.labelMedium, color = CyanPrimary, fontWeight = FontWeight.Bold)
                     Spacer(modifier = Modifier.height(6.dp))
                     ActiveTransferCard(task = activeTask, onCancel = { onCancelTask(activeTask.id) })
                 }
@@ -1895,14 +1895,14 @@ private fun TransfersTabContent(
                             .height(200.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text("Nenhuma transferência na fila", style = MaterialTheme.typography.bodyLarge, color = TextSecondary)
+                        Text("No transfers in queue", style = MaterialTheme.typography.bodyLarge, color = TextSecondary)
                     }
                 }
             }
 
             if (pendingTasks.isNotEmpty()) {
                 item {
-                    Text("NA FILA (${pendingTasks.size})", style = MaterialTheme.typography.labelMedium, color = TextSecondary, fontWeight = FontWeight.Bold)
+                    Text("IN QUEUE (${pendingTasks.size})", style = MaterialTheme.typography.labelMedium, color = TextSecondary, fontWeight = FontWeight.Bold)
                 }
                 items(pendingTasks, key = { it.id }) { task ->
                     PendingTaskRow(task = task, onCancel = { onCancelTask(task.id) })
@@ -1917,14 +1917,14 @@ private fun TransfersTabContent(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("HISTÓRICO RECENTE", style = MaterialTheme.typography.labelMedium, color = TextSecondary, fontWeight = FontWeight.Bold)
+                        Text("RECENT HISTORY", style = MaterialTheme.typography.labelMedium, color = TextSecondary, fontWeight = FontWeight.Bold)
                         FocusableOutlinedButton(
                             onClick = onClearCompletedAndFailed,
                             modifier = Modifier.height(32.dp)
                         ) {
                             Icon(Icons.Default.Close, contentDescription = null, modifier = Modifier.size(14.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("Limpar Lista", style = MaterialTheme.typography.labelMedium)
+                            Text("Clear List", style = MaterialTheme.typography.labelMedium)
                         }
                     }
                 }
@@ -1985,7 +1985,7 @@ private fun ActiveTransferCard(
                 }
 
                 IconButton(onClick = onCancel) {
-                    Icon(Icons.Default.Cancel, contentDescription = "Cancelar", tint = StatusRed)
+                    Icon(Icons.Default.Cancel, contentDescription = "Cancel", tint = StatusRed)
                 }
             }
 
@@ -2063,7 +2063,7 @@ private fun PendingTaskRow(
             }
 
             IconButton(onClick = onCancel) {
-                Icon(Icons.Default.Cancel, contentDescription = "Cancelar", tint = TextMuted)
+                Icon(Icons.Default.Cancel, contentDescription = "Cancel", tint = TextMuted)
             }
         }
     }
@@ -2098,7 +2098,7 @@ private fun HistoryTaskRow(
                 Spacer(modifier = Modifier.width(10.dp))
                 Column {
                     Text(task.fileName, style = MaterialTheme.typography.bodyMedium, color = TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    val statusText = if (task.status == TransferStatus.COMPLETED) "Concluído" else task.errorMessage ?: "Cancelado"
+                    val statusText = if (task.status == TransferStatus.COMPLETED) "Completed" else task.errorMessage ?: "Cancelled"
                     Text(statusText, style = MaterialTheme.typography.labelMedium, color = statusColor)
                 }
             }
@@ -2108,12 +2108,12 @@ private fun HistoryTaskRow(
 
                 if (task.status == TransferStatus.FAILED || task.status == TransferStatus.CANCELLED) {
                     IconButton(onClick = onRetry, modifier = Modifier.size(32.dp)) {
-                        Icon(Icons.Default.Refresh, contentDescription = "Tentar Novamente", tint = CyanPrimary, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Default.Refresh, contentDescription = "Retry", tint = CyanPrimary, modifier = Modifier.size(18.dp))
                     }
                 }
 
                 IconButton(onClick = onClear, modifier = Modifier.size(32.dp)) {
-                    Icon(Icons.Default.Close, contentDescription = "Limpar Item", tint = TextMuted, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Default.Close, contentDescription = "Clear Item", tint = TextMuted, modifier = Modifier.size(18.dp))
                 }
             }
         }
@@ -2160,10 +2160,10 @@ private fun ConnectionTabContent(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Itens Ocultos", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = TextPrimary)
+                        Text("Hidden Items", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = TextPrimary)
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = "Existem $totalHiddenCount item(ns) ocultado(s) na biblioteca.",
+                            text = "There are $totalHiddenCount hidden item(s) in the library.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = TextSecondary
                         )
@@ -2176,7 +2176,7 @@ private fun ConnectionTabContent(
                     ) {
                         Icon(Icons.Default.VisibilityOff, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Gerenciar Itens Ocultos ($totalHiddenCount)")
+                        Text("Manage Hidden Items ($totalHiddenCount)")
                     }
                 }
             }
@@ -2198,9 +2198,9 @@ private fun ConnectionTabContent(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Permissão de Armazenamento Necessária", style = MaterialTheme.typography.titleMedium, color = StatusAmber, fontWeight = FontWeight.Bold)
+                            Text("Storage Permission Required", style = MaterialTheme.typography.titleMedium, color = StatusAmber, fontWeight = FontWeight.Bold)
                             Spacer(modifier = Modifier.height(4.dp))
-                            Text("Para gravar ROMs de 5 GB+ direto no cartão SD sem gargalo, conceda acesso total ao armazenamento.", style = MaterialTheme.typography.bodyMedium, color = TextPrimary)
+                            Text("To write 5 GB+ ROMs directly to the SD card without bottlenecks, grant all files access permission.", style = MaterialTheme.typography.bodyMedium, color = TextPrimary)
                         }
                         Spacer(modifier = Modifier.width(12.dp))
                         FocusableActionButton(
@@ -2208,7 +2208,7 @@ private fun ConnectionTabContent(
                             containerColor = StatusAmber,
                             contentColor = BackgroundObsidian
                         ) {
-                            Text("Conceder", fontWeight = FontWeight.Bold)
+                            Text("Grant", fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -2216,7 +2216,7 @@ private fun ConnectionTabContent(
         }
 
         item {
-            Text("SERVIDORES NA REDE LOCAL (mDNS)", style = MaterialTheme.typography.labelMedium, color = CyanPrimary, fontWeight = FontWeight.Bold)
+            Text("LOCAL NETWORK SERVERS (mDNS)", style = MaterialTheme.typography.labelMedium, color = CyanPrimary, fontWeight = FontWeight.Bold)
             Spacer(modifier = Modifier.height(6.dp))
 
             if (discoveredServers.isEmpty()) {
@@ -2233,7 +2233,7 @@ private fun ConnectionTabContent(
                     ) {
                         CircularProgressIndicator(modifier = Modifier.size(20.dp), color = CyanPrimary, strokeWidth = 2.dp)
                         Spacer(modifier = Modifier.width(12.dp))
-                        Text("Procurando servidores RomVault na rede local (_romvault._tcp)...", style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
+                        Text("Searching for RomVault servers on the local network (_romvault._tcp)...", style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
                     }
                 }
             } else {
@@ -2264,7 +2264,7 @@ private fun ConnectionTabContent(
                         .fillMaxWidth()
                         .padding(16.dp)
                 ) {
-                    Text("Configurações de Conexão", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = TextPrimary)
+                    Text("Connection Settings", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = TextPrimary)
                     Spacer(modifier = Modifier.height(12.dp))
 
                     Row(
@@ -2274,7 +2274,7 @@ private fun ConnectionTabContent(
                         OutlinedTextField(
                             value = ipInput,
                             onValueChange = { ipInput = it },
-                            label = { Text("Endereço IP do Servidor") },
+                            label = { Text("Server IP Address") },
                             leadingIcon = { Icon(Icons.Default.Router, contentDescription = null, tint = CyanPrimary) },
                             modifier = Modifier.weight(2f),
                             singleLine = true,
@@ -2284,7 +2284,7 @@ private fun ConnectionTabContent(
                         OutlinedTextField(
                             value = portInput,
                             onValueChange = { portInput = it },
-                            label = { Text("Porta") },
+                            label = { Text("Port") },
                             modifier = Modifier.weight(1f),
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -2315,7 +2315,7 @@ private fun ConnectionTabContent(
                     ) {
                         Icon(Icons.Default.Sync, contentDescription = null)
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Conectar / Testar Conexão", fontWeight = FontWeight.Bold)
+                        Text("Connect / Test Connection", fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -2333,9 +2333,9 @@ private fun ConnectionTabContent(
                         .fillMaxWidth()
                         .padding(16.dp)
                 ) {
-                    Text("Pasta Raiz de ROMs Local", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = TextPrimary)
+                    Text("Local ROMs Root Folder", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = TextPrimary)
                     Spacer(modifier = Modifier.height(4.dp))
-                    Text("Defina a pasta no cartão SD onde estão guardadas as ROMs locais do portátil.", style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
+                    Text("Set the SD card folder where local handheld ROMs are stored.", style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
                     Spacer(modifier = Modifier.height(12.dp))
 
                     Row(
@@ -2361,7 +2361,7 @@ private fun ConnectionTabContent(
                             containerColor = SurfaceDark,
                             contentColor = TextPrimary
                         ) {
-                            Text("Alterar Pasta")
+                            Text("Change Folder")
                         }
                     }
                 }
@@ -2405,7 +2405,7 @@ private fun DiscoveredServerCard(
                 contentColor = BackgroundObsidian,
                 modifier = Modifier.height(36.dp)
             ) {
-                Text("Usar este Servidor", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                Text("Use This Server", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
             }
         }
     }

@@ -162,7 +162,7 @@ class TransferService : Service() {
             serverPin = intent.getStringExtra(EXTRA_PIN) ?: serverPin
         }
 
-        startForeground(NOTIFICATION_ID, buildNotification("Preparando transferências...", 0f))
+        startForeground(NOTIFICATION_ID, buildNotification("Preparing transfers...", 0f))
         acquireLocks()
         processNextInQueue()
 
@@ -253,7 +253,7 @@ class TransferService : Service() {
 
             val body = response.body
             if (body == null) {
-                failTask(task.id, "Corpo de resposta vazio do servidor")
+                failTask(task.id, "Empty response body from server")
                 response.close()
                 return
             }
@@ -279,7 +279,7 @@ class TransferService : Service() {
                             _tasks.value.find { it.id == task.id }?.status == TransferStatus.CANCELLED
                         }
                         if (isCancelled) {
-                            Log.d(TAG, "Download cancelado pelo usuário: ${task.fileName}")
+                            Log.d(TAG, "Download cancelled by user: ${task.fileName}")
                             return
                         }
 
@@ -294,7 +294,7 @@ class TransferService : Service() {
 
                             updateTaskProgress(task.id, bytesTransferred, totalBytes, speed)
                             updateNotification(
-                                title = "Baixando ${task.fileName}",
+                                title = "Downloading ${task.fileName}",
                                 progress = if (totalBytes > 0) bytesTransferred.toFloat() / totalBytes else 0f,
                                 speedText = StorageUtils.formatSpeed(speed)
                             )
@@ -306,7 +306,7 @@ class TransferService : Service() {
             response.close()
 
             if (totalBytes > 0 && partFile.length() < totalBytes) {
-                failTask(task.id, "Tamanho final incompleto: recebido ${partFile.length()} de $totalBytes bytes")
+                failTask(task.id, "Incomplete file size: received ${partFile.length()} of $totalBytes bytes")
                 return
             }
 
@@ -320,28 +320,28 @@ class TransferService : Service() {
             }
 
             if (task.deleteFromServerAfterDownload && task.contentType != "SAVE") {
-                Log.i(TAG, "Excluindo arquivo do servidor após download confirmado: ${task.relativePath}")
+                Log.i(TAG, "Deleting file from server after confirmed download: ${task.relativePath}")
                 apiClient.deleteRemoteFile(serverIp, serverPort, serverPin, task.relativePath)
             }
 
             completeTask(task.id)
 
         } catch (e: Exception) {
-            Log.e(TAG, "Erro no download de ${task.fileName}", e)
-            failTask(task.id, e.message ?: "Erro desconhecido no download")
+            Log.e(TAG, "Error downloading ${task.fileName}", e)
+            failTask(task.id, e.message ?: "Unknown download error")
         }
     }
 
     private suspend fun executeUpload(task: TransferTask) {
         val localFilePath = task.localFilePath
         if (localFilePath.isNullOrEmpty()) {
-            failTask(task.id, "Caminho do arquivo local não informado")
+            failTask(task.id, "Local file path not provided")
             return
         }
 
         val localFile = File(localFilePath)
         if (!localFile.exists() || !localFile.isFile) {
-            failTask(task.id, "Arquivo local não existe: $localFilePath")
+            failTask(task.id, "Local file does not exist: $localFilePath")
             return
         }
 
@@ -357,7 +357,7 @@ class TransferService : Service() {
             onProgress = { bytesWritten, total, speed ->
                 updateTaskProgress(task.id, bytesWritten, total, speed)
                 updateNotification(
-                    title = "Enviando ${task.fileName}",
+                    title = "Uploading ${task.fileName}",
                     progress = if (total > 0) bytesWritten.toFloat() / total else 0f,
                     speedText = StorageUtils.formatSpeed(speed)
                 )
@@ -371,19 +371,19 @@ class TransferService : Service() {
                     val notSave = task.contentType != "SAVE"
 
                     if (sizeMatch && notSave) {
-                        Log.i(TAG, "Verificação de integridade confirmada. Apagando arquivo local: ${localFile.name}")
+                        Log.i(TAG, "Integrity check confirmed. Deleting local file: ${localFile.name}")
                         val deleted = localFile.delete()
                         if (deleted) {
                             cleanParentIfEmpty(localFile.parentFile)
                         }
                     } else {
-                        Log.w(TAG, "Arquivo local retido (Saves não são apagados ou tamanho divergiu): sizeMatch=$sizeMatch, notSave=$notSave")
+                        Log.w(TAG, "Local file retained (Saves are not deleted or size diverged): sizeMatch=$sizeMatch, notSave=$notSave")
                     }
                 }
                 completeTask(task.id)
             },
             onFailure = { error ->
-                failTask(task.id, error.message ?: "Erro no upload do arquivo")
+                failTask(task.id, error.message ?: "File upload error")
             }
         )
     }
@@ -399,7 +399,7 @@ class TransferService : Service() {
         if (remainingFiles != null && remainingFiles.isEmpty()) {
             val isConsoleFolder = LocalRomScanner.getKnownConsole(folder.name) != null
             if (!isConsoleFolder) {
-                Log.i(TAG, "Removendo pasta de jogo vazia: ${folder.name}")
+                Log.i(TAG, "Removing empty game folder: ${folder.name}")
                 folder.delete()
             }
         }
@@ -459,10 +459,10 @@ class TransferService : Service() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "RomVault Transferências",
+                "RomVault Transfers",
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "Progresso de transferências de ROMs em segundo plano"
+                description = "Background ROM transfer progress"
                 setSound(null, null)
             }
             val manager = getSystemService(NotificationManager::class.java)

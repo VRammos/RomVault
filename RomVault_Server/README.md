@@ -1,145 +1,145 @@
 # RomVault_Server
 
-## Visão Geral
+## Overview
 
-O **RomVault_Server** é uma solução de alto desempenho para Android voltada para gerenciamento, streaming, sincronização e organização de acervos de ROMs e mídias de emulação. Projetado especificamente para rodar em dispositivos móveis e consoles portáteis baseados em Android (como AYN Thor, AYN Odin e similares), o projeto disponibiliza um servidor HTTP embarcado capaz de servir clientes locais ou remotos por meio de uma API RESTful robusta.
+**RomVault_Server** is a high-performance Android solution designed for managing, streaming, synchronizing, and organizing ROM collections and emulation media. Built specifically to run on mobile devices and Android-based handheld consoles (such as AYN Thor, AYN Odin, and similar devices), the project provides an embedded HTTP server serving local or remote clients via a robust RESTful API.
 
-O sistema permite a transmissão de arquivos de imagem de disco e cartões via streaming HTTP com suporte a requisições parciais de intervalo (Range headers), upload contínuo de arquivos com *staging* atômico, verificação contínua de integridade do catálogo e isolamento rígido do sistema de arquivos contra vulnerabilidades de travessia de diretório.
-
----
-
-## Arquitetura & Stack Tecnológica
-
-O RomVault_Server foi concebido seguindo os padrões modernos de desenvolvimento Android e arquitetura reativa, utilizando as seguintes tecnologias e serviços:
-
-* **SDK Target / Min**: Android 14 (API level 34) / Android 8.0 (API level 26).
-* **Servidor HTTP Embarcado**: Ktor Server com engine assíncrona **CIO** (*Coroutine-based I/O*), otimizada para alto tráfego concorrente e baixo consumo de memória.
-* **Interface de Usuário**: Jetpack Compose totalmente declarativo, estruturado com componentes **Material Design 3 (M3)** e suporte a esquema de cores dinâmico (*Dynamic Color* / Monet).
-* **Concorrência & Fluxos de Dados**: Kotlin Coroutines, `StateFlow` e `SharedFlow` para gerenciamento de estado e transmissão de eventos de transferência em tempo real.
-* **Persistência de Preferências**: Jetpack DataStore (Preferences DataStore) para persistência reativa da porta do servidor, PIN de autenticação, caminho raiz e listas de exclusão.
-* **Serviços de Sistema & Execução em Segundo Plano**:
-  * `RomServerService`: Implementação de *Foreground Service* com o tipo `FOREGROUND_SERVICE_TYPE_DATA_SYNC`, mantendo a execução ininterrupta do servidor HTTP mesmo sob políticas agressivas de gerenciamento de energia do sistema operacional.
-  * `PowerManager.WakeLock`: *Partial WakeLock* ativo durante a execução do servidor para prevenir a suspensão do processador (CPU sleep).
-  * `WifiManager.WifiLock`: *High Performance Wi-Fi Lock* para assegurar baixas latências de rede e manter a interface Wi-Fi em estado de alta taxa de transferência.
-* **Acesso ao Armazenamento de Arquivos**: Solicitação e manipulação da permissão especial `MANAGE_EXTERNAL_STORAGE` (`ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION`), permitindo acesso nativo via POSIX ao diretório `/storage/emulated/0/ROMs` sem o overhead de abstração do Storage Access Framework (SAF).
-* **Descoberta na Rede Local**: `NsdBroadcaster` utilizando o serviço de sistema `NsdManager` para anunciar o serviço via mDNS/DNS-SD com o tipo `_romvault._tcp.`.
+The system allows disc and card image file streaming over HTTP with support for partial range requests (`Range` headers), continuous file upload with atomic staging, continuous catalog integrity checking, and strict filesystem jail isolation against directory traversal vulnerabilities.
 
 ---
 
-## Módulo de Segurança e Jaula Rígida (`SafePathResolver`)
+## Architecture & Tech Stack
 
-A segurança do sistema de arquivos é mantida centralizadamente pelo objeto `SafePathResolver`, que implementa um mecanismo rígido de confinamento (*jail root*) com validação sintática e semântica de caminhos relativos recebidos nos endpoints HTTP.
+RomVault_Server was designed following modern Android development standards and reactive architecture patterns, utilizing the following technologies and services:
 
-### Confinamento Estrito (`ALLOWED_JAIL_ROOT`)
-
-Todas as operações de leitura, gravação e exclusão são restritas ao diretório canônico retornado por `ALLOWED_JAIL_ROOT`, por padrão estritamente ancorado em `/storage/emulated/0/ROMs`. Qualquer tentativa de resolver um caminho cujo resultado saia deste limite é sumariamente rejeitada.
-
-### Mitigação de Path Traversal e Double URL Encoding
-
-Antes de integrar os segmentos de caminho à árvore de diretórios, o `SafePathResolver` executa uma validação sintática prévia através da função `isSyntacticallyInvalid`:
-* Rejeição de segmentos vazios, elementos de navegação relativa (`.` e `..`).
-* Rejeição de caracteres de separação (`/` e `\`), bytes nulos (`\u0000`) ou marcadores de codificação por porcentagem (`%`).
-* Rejeição de caminhos absolutos no nível de segmento.
-
-Ao bloquear o caractere `%` na resolução direta de segmentos descompactados pela rota do Ktor, impede-se que ataques de *Double URL Encoding* ultrapassem os mecanismos de limpeza de URI.
-
-### Prevenção de Sibling Directory Bypass (CVE-2022-37423)
-
-Para evitar falhas do tipo *sibling directory bypass*, nas quais um caminho como `/storage/emulated/0/ROMs-secret` poderia validar falsamente contra o prefixo de string `/storage/emulated/0/ROMs`, o `SafePathResolver` utiliza objetos `java.nio.file.Path` com o método `startsWith()`. A comparação opera no nível dos componentes da árvore de caminhos (segmentos de diretório) em vez de comparar sequências de caracteres (*substring matching*).
-
-### Proteção Contra Links Simbólicos (CVE-2024-38819)
-
-Para prevenir escapes da jaula através de arquivos ou diretórios contendo *symlinks*:
-1. Validação estrita via `Files.isSymbolicLink(candidate)`. Se o alvo for um link simbólico, a operação é negada.
-2. Para arquivos ou pastas existentes, obtém-se o caminho real via `candidate.toRealPath()`, verificando obrigatoriamente se `realTarget.startsWith(baseCanonicalPath)` e `realTarget.startsWith(jail)`.
-3. Para caminhos de gravação onde o arquivo final ainda não existe, inspecionam-se iterativamente todos os diretórios ancestrais até a raiz da jaula, garantindo que nenhum ancestral existente seja um link simbólico (`Files.isSymbolicLink(curr)`) e que seu caminho real permaneça dentro dos limites permitidos.
+* **Target / Min SDK**: Android 14 (API level 34) / Android 8.0 (API level 26).
+* **Embedded HTTP Server**: Ktor Server powered by the asynchronous **CIO** (*Coroutine-based I/O*) engine, optimized for high concurrent traffic and low memory overhead.
+* **User Interface**: Fully declarative Jetpack Compose, built with **Material Design 3 (M3)** components and dynamic color scheme support (*Dynamic Color* / Monet).
+* **Concurrency & Data Streams**: Kotlin Coroutines, `StateFlow`, and `SharedFlow` for state management and real-time transfer event broadcasting.
+* **Preferences Persistence**: Jetpack DataStore (Preferences DataStore) for reactive persistence of server port, authentication PIN, root folder path, and exclusion lists.
+* **System Services & Background Execution**:
+  * `RomServerService`: A *Foreground Service* implementation using `FOREGROUND_SERVICE_TYPE_DATA_SYNC`, maintaining uninterrupted HTTP server execution even under aggressive operating system power management policies.
+  * `PowerManager.WakeLock`: An active *Partial WakeLock* held during server execution to prevent processor sleep (CPU sleep).
+  * `WifiManager.WifiLock`: A *High Performance Wi-Fi Lock* to ensure low network latency and maintain the Wi-Fi interface in a high-throughput state.
+* **Storage Access**: Requests and manages the special `MANAGE_EXTERNAL_STORAGE` permission (`ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION`), allowing native POSIX file system access to `/storage/emulated/0/ROMs` without Storage Access Framework (SAF) abstraction overhead.
+* **Local Network Discovery**: `NsdBroadcaster` using the system `NsdManager` service to advertise the server via mDNS/DNS-SD under the `_romvault._tcp.` service type.
 
 ---
 
-## Hardening de Rede e Sessão
+## Security Module & Jail Root (`SafePathResolver`)
 
-### Autenticação & Rate-Limiting (`PinAuthPlugin`)
+Filesystem security is centrally enforced by the `SafePathResolver` object, which implements a strict confinement mechanism (*jail root*) with syntactic and semantic validation of relative paths received by HTTP endpoints.
 
-A comunicação com o servidor pode ser protegida por um código PIN configurável pelo usuário. O controle de acesso é gerenciado pelo plugin customizado do Ktor `PinAuthPlugin`:
-* **Cabeçalhos e Parâmetros**: O PIN é validado através do cabeçalho HTTP `X-Vault-PIN` ou do parâmetro de consulta (`query parameter`) `pin`.
-* **Rate-Limiting e Bloqueio Temporário (Lockout)**: O sistema monitora o IP de origem do cliente (`call.request.origin.remoteHost`). Após 5 tentativas incorretas consecutivas de autenticação sem um PIN válido, o IP do cliente entra em estado de bloqueio por **5 minutos**.
-* **Respostas HTTP**:
-  * Falha de autenticação (PIN inválido ou ausente): `401 Unauthorized`.
-  * IP bloqueado por excesso de tentativas: `429 Too Many Requests`.
-  * Autenticação bem-sucedida: Limpa o histórico de falhas do IP e autoriza a requisição.
+### Strict Confinement (`ALLOWED_JAIL_ROOT`)
 
-### Auto-Shutdown por Inatividade
+All read, write, and delete operations are restricted to the canonical directory returned by `ALLOWED_JAIL_ROOT`, which is strictly anchored to `/storage/emulated/0/ROMs` by default. Any attempt to resolve a path whose resulting destination lies outside this boundary is immediately rejected.
 
-Para preservar a autonomia da bateria do dispositivo e evitar que serviços permaneçam abertos desnecessariamente na rede local, o `RomServerService` executa um fluxo contínuo de verificação de inatividade:
-* A cada requisição HTTP válida autenticada, o carimbo de data/hora `lastActivityTimestamp` é atualizado.
-* Uma corrotina em segundo plano verifica periodicamente o tempo decorrido desde a última atividade.
-* Caso não existam transferências ativas em andamento (`activeTransfersFlow` vazio) e o tempo de inatividade ultrapasse **30 minutos** (1.800.000 ms), o servidor Ktor é finalizado automaticamente e o serviço em primeiro plano é encerrado.
+### Mitigation of Path Traversal and Double URL Encoding
 
----
+Before integrating path segments into the directory tree, `SafePathResolver` performs preliminary syntactic validation via `isSyntacticallyInvalid`:
+* Rejection of empty segments and relative navigation elements (`.` and `..`).
+* Rejection of path separator characters (`/` and `\`), null bytes (`\u0000`), or percent-encoding markers (`%`).
+* Rejection of absolute paths at the segment level.
 
-## Engine de Streaming & Performance de Upload
+By blocking the `%` character during direct resolution of raw unencoded segments in Ktor routes, double URL encoding attacks are prevented from bypassing URI sanitization mechanisms.
 
-### Streaming com Content-Range (HTTP Partial Content)
+### Prevention of Sibling Directory Bypass (CVE-2022-37423)
 
-O servidor instala a funcionalidade `PartialContent` nativa do Ktor e utiliza `LocalFileContent` para a entrega de arquivos. Isso possibilita:
-* Leitura via cabeçalho `Range: bytes=start-end`, essencial para que emuladores e reprodutores executem o carregamento sob demanda (*seekable streaming*) de imagens de discos de grande porte (ISOs de PS2, GameCube, Wii, Switch).
-* Suporte a gerenciadores de download cliente com conexões paralelas simultâneas.
+To prevent sibling directory bypass vulnerabilities, where a path such as `/storage/emulated/0/ROMs-secret` might falsely validate against a string prefix like `/storage/emulated/0/ROMs`, `SafePathResolver` uses `java.nio.file.Path` objects with the `startsWith()` method. Comparison operates at the path component level (directory segments) rather than performing raw substring matching.
 
-### Pipeline de Upload de Alta Performance
+### Symlink Protection (CVE-2024-38819)
 
-Para garantir a máxima taxa de transferência de gravação sem travar a thread principal do sistema:
-* **Buffer I/O de 512 KB**: O fluxo de entrada recebido via `ByteReadChannel` do Ktor é processado com um buffer de memória de `512 KB` (`512 * 1024` bytes) através de `BufferedOutputStream(FileOutputStream(partFile), 512 * 1024)`.
-* **Staging Atômico (`.part`)**: O upload grava os dados recebidos primeiramente em um arquivo temporário com extensão `.part` (`targetFile.name + ".part"`). Ao concluir a recepção com sucesso e realizar o `flush()`, o sistema executa o renomeamento atômico nativo (`partFile.renameTo(targetFile)`). Caso o sistema de arquivos bloqueie o rename direto, executa-se uma cópia com substituição seguida de exclusão do arquivo `.part`.
-* **Telemetria em Tempo Real**: Durante o upload, o progresso da transferência, a quantidade de bytes gravados e a velocidade instantânea em bytes por segundo são calculados e emitidos via `StateFlow` a cada 200 milissegundos para atualização dinâmica da interface e da notificação do sistema.
-* **Rescan Assíncrono Pós-Resposta**: Após o término com sucesso da gravação ou exclusão de arquivos, a requisição HTTP retorna imediatamente o código `200 OK` ao cliente. O rescan da biblioteca e a atualização de metadados são disparados assincronamente via `CoroutineScope(Dispatchers.IO)`, evitando atrasos de latência na resposta de rede.
+To prevent escaping the jail via files or directories containing symbolic links:
+1. Strict validation via `Files.isSymbolicLink(candidate)`. If the target is a symlink, the operation is denied.
+2. For existing files or folders, the real path is obtained via `candidate.toRealPath()`, enforcing that `realTarget.startsWith(baseCanonicalPath)` and `realTarget.startsWith(jail)`.
+3. For write target paths where the destination file does not yet exist, all ancestor directories up to the jail root are iteratively inspected to guarantee that no existing ancestor is a symbolic link (`Files.isSymbolicLink(curr)`) and that their real path remains within allowed boundaries.
 
 ---
 
-## Scanner de Catálogo & Classificação (`RomCatalogScanner`)
+## Network & Session Hardening
 
-O `RomCatalogScanner` é responsável por analisar o diretório raiz `/storage/emulated/0/ROMs`, identificar jogos, agrupar arquivos complementares e gerar uma visão organizada da biblioteca.
+### Authentication & Rate-Limiting (`PinAuthPlugin`)
 
-### Algoritmo de Varredura em Duas Passadas (Two-Pass Scanner)
+Communication with the server can be protected by a user-configurable PIN code. Access control is managed by a custom Ktor plugin, `PinAuthPlugin`:
+* **Headers and Parameters**: The PIN is validated via the HTTP header `X-Vault-PIN` or the `pin` query parameter.
+* **Rate-Limiting & Lockout**: The system tracks the client's origin IP (`call.request.origin.remoteHost`). After 5 consecutive failed authentication attempts without a valid PIN, the client IP is placed in a lockout state for **5 minutes**.
+* **HTTP Responses**:
+  * Authentication failure (invalid or missing PIN): `401 Unauthorized`.
+  * IP locked out due to excessive attempts: `429 Too Many Requests`.
+  * Successful authentication: Clears IP failure history and authorizes the request.
 
-O scanner ignora arquivos ocultos (iniciados por `.`), arquivos temporários `.part` e pastas de sistema conhecidas (`IGNORED_SYSTEM_FOLDERS`). A varredura ocorre da seguinte forma:
+### Inactivity Auto-Shutdown
 
-1. **Passada 1 (Identificação de Pastas de Jogos)**:
-   * Varre toda a árvore de diretórios via `walkTopDown()`.
-   * Para cada arquivo compatível, verifica se o nome ou extensoes mapeiam para uma plataforma conhecida (`CONSOLE_BY_EXTENSION` ou `KNOWN_CONSOLE_MAP`).
-   * Quando um arquivo identificável de jogo é localizado em uma subpasta específica (que não seja a própria pasta da plataforma), o scanner registra essa pasta no mapa de diretórios de jogos (`gameFolderMap`).
+To preserve battery life and prevent server ports from staying open unnecessarily on local networks, `RomServerService` executes an inactivity monitoring loop:
+* On every valid authenticated HTTP request, the `lastActivityTimestamp` timestamp is updated.
+* A background coroutine periodically checks elapsed time since the last activity.
+* If there are no active transfers in progress (`activeTransfersFlow` is empty) and inactivity exceeds **30 minutes** (1,800,000 ms), the Ktor server automatically stops and the foreground service shuts down.
 
-2. **Passada 2 (Associação e Roll-Up de Ancestrais)**:
-   * Repercorre os arquivos localizados.
-   * Para cada arquivo, navega para cima na hierarquia de diretórios até encontrar um ancestral registrado no `gameFolderMap`.
-   * Se um ancestral for encontrado, todos os arquivos do subdiretório (jogos base, atualizações, DLCs, arquivos de salvamento) são agrupados sob a mesma entrada de jogo (`GameEntry`), executando o *roll-up* automático de estruturas complexas de arquivos (como faixas `.bin`/`.cue` de PlayStation ou pastas com múltiplos pacotes).
+---
 
-### Classificação por `contentType` e Ordem de Exibição
+## Streaming Engine & Upload Performance
 
-Cada arquivo encontrado no catálogo é classificado em uma das 4 categorias de conteúdo:
-* `SAVE`: Arquivos com extensões de salvamento (`.sav`, `.srm`, `.mcr`, `.dsv`, `.sra`, `.eep`, `.fla`, `.mpk`, `.state`) ou contendo o termo `"save"` no nome ou caminho.
-* `DLC`: Arquivos cujo nome contenha o termo `"dlc"`.
-* `UPDATE`: Arquivos contendo os termos `"update"`, `"[upd]"`, `"upd "` ou expressão regular de versão `[vN]` (onde N > 0).
-* `GAME`: Classificação padrão para arquivos base de ROMs/jogos.
+### Content-Range Streaming (HTTP Partial Content)
 
-A ordenação interna dos arquivos dentro do mesmo catálogo segue estritamente a prioridade de exibição:
+The server installs Ktor's native `PartialContent` feature and uses `LocalFileContent` for file delivery. This enables:
+* Reading via `Range: bytes=start-end` headers, which is essential for emulators and media players to perform on-demand seekable streaming of large disc images (PS2, GameCube, Wii, Switch ISOs/NSPs).
+* Support for client download managers using concurrent parallel connections.
+
+### High-Performance Upload Pipeline
+
+To ensure maximum write transfer rates without blocking the system main thread:
+* **512 KB I/O Buffer**: Input streams received via Ktor's `ByteReadChannel` are processed with a `512 KB` (`512 * 1024` bytes) memory buffer using `BufferedOutputStream(FileOutputStream(partFile), 512 * 1024)`.
+* **Atomic Staging (`.part`)**: Uploads write incoming data to a temporary file with a `.part` extension (`targetFile.name + ".part"`). Upon successful reception and `flush()`, the system performs an atomic native rename (`partFile.renameTo(targetFile)`). If the filesystem blocks direct renaming, a copy-and-replace operation is performed, followed by deletion of the `.part` file.
+* **Real-Time Telemetry**: During upload, transfer progress, total bytes written, and instant speed in bytes per second are calculated and emitted via `StateFlow` every 200 milliseconds to dynamically update the UI and system notification.
+* **Post-Response Async Rescan**: After successfully writing or deleting files, the HTTP request immediately returns `200 OK` to the client. Catalog rescanning and metadata updates are triggered asynchronously via `CoroutineScope(Dispatchers.IO)` to prevent network response latency.
+
+---
+
+## Catalog Scanner & Classification (`RomCatalogScanner`)
+
+`RomCatalogScanner` is responsible for scanning the root directory `/storage/emulated/0/ROMs`, identifying games, grouping complementary files, and generating an organized view of the library.
+
+### Two-Pass Scanner Algorithm
+
+The scanner ignores hidden files (starting with `.`), temporary `.part` files, and known system folders (`IGNORED_SYSTEM_FOLDERS`). Scanning operates as follows:
+
+1. **Pass 1 (Game Folder Identification)**:
+   * Traverses the entire directory tree via `walkTopDown()`.
+   * For each supported file, checks if the filename or extension maps to a known platform (`CONSOLE_BY_EXTENSION` or `KNOWN_CONSOLE_MAP`).
+   * When an identifiable game file is found in a specific subfolder (other than the platform folder itself), the scanner registers that folder in the game directory map (`gameFolderMap`).
+
+2. **Pass 2 (Ancestor Roll-Up & Association)**:
+   * Re-traverses located files.
+   * For each file, navigates upward through the directory hierarchy until an ancestor registered in `gameFolderMap` is found.
+   * If an ancestor is found, all files in the subfolder (base games, updates, DLCs, save files) are grouped under the same game entry (`GameEntry`), automatically rolling up complex multi-file structures (such as PlayStation `.bin`/`.cue` tracks or folders containing multiple packages).
+
+### Classification by `contentType` and Display Priority
+
+Every file found in the catalog is categorized into one of 4 content types:
+* `SAVE`: Files with save extensions (`.sav`, `.srm`, `.mcr`, `.dsv`, `.sra`, `.eep`, `.fla`, `.mpk`, `.state`) or containing `"save"` in their name or path.
+* `DLC`: Files containing `"dlc"` in their name.
+* `UPDATE`: Files containing `"update"`, `"[upd]"`, `"upd "`, or matching the version regex `[vN]` (where N > 0).
+* `GAME`: Default fallback for base ROM/game files.
+
+Internal sorting within the same catalog strictly follows display priority:
 `GAME` (0) > `UPDATE` (1) > `DLC` (2) > `SAVE` (3).
 
-### Filtro de Diretórios de Sistema e Itens Ocultos
+### System Folder Filtering & Excluded Items
 
-* **Pastas de Sistema Ignoradas** (`IGNORED_SYSTEM_FOLDERS`): `sdmc`, `nand`, `sysdata`, `bios`, `textures`, `texture_packs`, `shaders`, `cheats`, `states`, `savestates`, `cache`, `config`, `logs`, `mods`, `dumps`, `load`, `android`.
-* **Listas Negras de Exclusão**: Arquivos e plataformas presentes nos conjuntos `hiddenConsoles` e `hiddenGames` configurados no DataStore são omitidos dos resultados da API e da interface de usuário.
+* **Ignored System Folders** (`IGNORED_SYSTEM_FOLDERS`): `sdmc`, `nand`, `sysdata`, `bios`, `textures`, `texture_packs`, `shaders`, `cheats`, `states`, `savestates`, `cache`, `config`, `logs`, `mods`, `dumps`, `load`, `android`.
+* **Exclusion Blacklists**: Files and platforms present in `hiddenConsoles` and `hiddenGames` sets configured in DataStore are omitted from API responses and the user interface.
 
 ---
 
-## Especificação de API (Endpoints HTTP)
+## API Specification (HTTP Endpoints)
 
-Todas as respostas em formato JSON utilizam codificação UTF-8.
+All JSON responses use UTF-8 encoding.
 
-### 1. Obter Status do Servidor
-* **Método**: `GET`
-* **Caminho**: `/api/status`
-* **Autenticação**: Requer PIN (se configurado)
-* **Resposta de Sucesso (`200 OK`)**:
+### 1. Get Server Status
+* **Method**: `GET`
+* **Path**: `/api/status`
+* **Authentication**: Requires PIN (if configured)
+* **Success Response (`200 OK`)**:
 ```json
 {
   "isRunning": true,
@@ -151,11 +151,11 @@ Todas as respostas em formato JSON utilizam codificação UTF-8.
 }
 ```
 
-### 2. Listar Arquivos de ROM (Lista Plana)
-* **Método**: `GET`
-* **Caminho**: `/api/roms`
-* **Autenticação**: Requer PIN (se configurado)
-* **Resposta de Sucesso (`200 OK`)**:
+### 2. List ROM Files (Flat List)
+* **Method**: `GET`
+* **Path**: `/api/roms`
+* **Authentication**: Requires PIN (if configured)
+* **Success Response (`200 OK`)**:
 ```json
 [
   {
@@ -172,11 +172,11 @@ Todas as respostas em formato JSON utilizam codificação UTF-8.
 ]
 ```
 
-### 3. Obter Biblioteca Estruturada (Agrupada por Consoles e Jogos)
-* **Método**: `GET`
-* **Caminho**: `/api/library`
-* **Autenticação**: Requer PIN (se configurado)
-* **Resposta de Sucesso (`200 OK`)**:
+### 3. Get Structured Library (Grouped by Consoles and Games)
+* **Method**: `GET`
+* **Path**: `/api/library`
+* **Authentication**: Requires PIN (if configured)
+* **Success Response (`200 OK`)**:
 ```json
 [
   {
@@ -209,62 +209,62 @@ Todas as respostas em formato JSON utilizam codificação UTF-8.
 ]
 ```
 
-### 4. Download de Arquivo / Streaming
-* **Método**: `GET`
-* **Caminho**: `/download/{relativePath...}`
-* **Parâmetros de Caminho**: `relativePath` - Caminho relativo do arquivo dentro da jaula `/storage/emulated/0/ROMs`.
-* **Cabeçalhos Suportados**: `Range: bytes=start-end` (opcional, para streaming parcial).
-* **Respostas**:
-  * `200 OK` ou `206 Partial Content` com o fluxo binário do arquivo.
-  * `403 Forbidden` se o caminho violar as regras do `SafePathResolver`.
-  * `404 Not Found` se o arquivo não existir.
+### 4. File Download / Streaming
+* **Method**: `GET`
+* **Path**: `/download/{relativePath...}`
+* **Path Parameters**: `relativePath` - Relative file path inside the `/storage/emulated/0/ROMs` jail root.
+* **Supported Headers**: `Range: bytes=start-end` (optional, for partial content streaming).
+* **Responses**:
+  * `200 OK` or `206 Partial Content` with binary stream.
+  * `403 Forbidden` if the path violates `SafePathResolver` rules.
+  * `404 Not Found` if the file does not exist.
 
-### 5. Upload de Arquivo
-* **Método**: `POST`
-* **Caminho**: `/upload/{relativePath...}`
-* **Parâmetros de Caminho**: `relativePath` - Caminho relativo de destino dentro da jaula `/storage/emulated/0/ROMs`.
-* **Corpo da Requisição**: Fluxo octeto-stream (`application/octet-stream` ou similar) com os dados binários.
-* **Resposta de Sucesso (`200 OK`)**:
+### 5. File Upload
+* **Method**: `POST`
+* **Path**: `/upload/{relativePath...}`
+* **Path Parameters**: `relativePath` - Relative destination path inside the `/storage/emulated/0/ROMs` jail root.
+* **Request Body**: Binary octet stream (`application/octet-stream` or similar).
+* **Success Response (`200 OK`)**:
 ```json
 {
   "status": "success",
-  "file": "Legenda.srt",
+  "file": "Subtitle.srt",
   "size": 1048576
 }
 ```
-* **Erros**:
-  * `403 Forbidden` se o caminho de destino violar a segurança da jaula.
-  * `500 Internal Server Error` se ocorrer falha na gravação ou movimentação do arquivo temporário.
+* **Errors**:
+  * `403 Forbidden` if the destination path violates jail safety.
+  * `500 Internal Server Error` if writing or moving the temporary file fails.
 
-### 6. Exclusão de Arquivo ou Diretório
-* **Método**: `DELETE`
-* **Caminho**: `/api/file/{relativePath...}`
-* **Parâmetros de Caminho**: `relativePath` - Caminho relativo do arquivo ou diretório a ser removido.
-* **Comportamento**: Se o alvo for um diretório, executa a exclusão recursiva (`deleteRecursively()`). Após a exclusão, faz a limpeza automática de diretórios pai que permanecerem vazios até a raiz da jaula.
-* **Resposta de Sucesso (`200 OK`)**:
+### 6. Delete File or Directory
+* **Method**: `DELETE`
+* **Path**: `/api/file/{relativePath...}`
+* **Path Parameters**: `relativePath` - Relative path of the file or directory to remove.
+* **Behavior**: If the target is a directory, performs recursive deletion (`deleteRecursively()`). After deletion, automatically cleans empty parent directories up to the jail root.
+* **Success Response (`200 OK`)**:
 ```json
 {
   "status": "deleted",
   "file": "Super Mario World.sfc"
 }
 ```
-* **Erros**:
-  * `403 Forbidden` para caminhos inválidos.
-  * `404 Not Found` se o item não existir.
-  * `500 Internal Server Error` se o arquivo não puder ser deletado pelo sistema operacional.
+* **Errors**:
+  * `403 Forbidden` for invalid paths.
+  * `404 Not Found` if item does not exist.
+  * `500 Internal Server Error` if file deletion fails at OS level.
 
 ---
 
-## Interface de Usuário & Gestão (Jetpack Compose)
+## User Interface & Management (Jetpack Compose)
 
-A interface gráfica do aplicativo foi desenvolvida integralmente em Jetpack Compose, estruturada para oferecer usabilidade tanto em telas sensíveis ao toque quanto em consoles portáteis com d-pad/controles físicos.
+The application's graphical user interface is built entirely with Jetpack Compose, designed to provide seamless usability for touchscreen devices as well as handheld consoles with physical d-pad/gamepad controls.
 
-### Dashboard e Modo de Operação
-* **Painel de Controle do Servidor**: Exibe o status da execução do servidor Ktor em tempo real, endereço IP local para conexão, porta ativa, PIN configurado e quantidade de transferências ativas.
-* **Alternância de Estado**: Botão de alternância (*toggle*) para iniciar ou parar o serviço de segundo plano instantaneamente.
-* **Visualização de Transferências**: Lista dinâmica que exibe os arquivos em download ou upload, progresso em percentual, bytes transferidos contra o total e velocidade em tempo real (formatada automaticamente em B/s, KB/s, MB/s ou GB/s).
+### Dashboard & Operation Mode
+* **Server Control Panel**: Displays Ktor server execution status in real time, local IP address for connection, active port, configured PIN, and active transfer count.
+* **State Toggle**: Instant toggle button to start or stop the background service.
+* **Transfers View**: Dynamic list displaying files currently being uploaded or downloaded, percentage progress, transferred vs total bytes, and real-time speed (automatically formatted in B/s, KB/s, MB/s, or GB/s).
 
-### Navegação e Explorador de Arquivos
-* **Navegação em 2 Níveis**: Organização visual dividida entre visão geral por consoles/plataformas e detalhamento por jogos/arquivos organizados em abas.
-* **Suporte a Mídia Visual (Coil)**: Integração com a biblioteca Coil para carregamento e renderização assíncrona de ícones de consoles e capas de jogos, com suporte nativo a formatos PNG e GIF com cache de memória.
-* **Gerenciamento de Arquivos e Exclusão em Lote**: Suporte a modo de seleção múltipla (*multi-selection*) para itens da biblioteca, permitindo a seleção individual ou em massa de ROMs e exclusão direta através do envio de requisições ao sistema de arquivos com caixa de diálogo de confirmação.
+### Navigation & File Explorer
+* **2-Level Navigation**: Visual organization split between console/platform overview and tabbed game/file details.
+* **Visual Media Support (Coil)**: Integrated Coil library for asynchronous loading and rendering of console icons and game cover art, with native support for PNG and GIF formats and memory caching.
+* **File Management & Batch Deletion**: Multi-selection mode support for library items, enabling individual or bulk selection of ROMs and direct deletion via filesystem requests with confirmation dialogs.

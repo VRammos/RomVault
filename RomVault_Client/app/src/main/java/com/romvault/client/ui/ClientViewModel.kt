@@ -106,7 +106,7 @@ class ClientViewModel(application: Application) : AndroidViewModel(application) 
     private val _consoleSummaries = MutableStateFlow<List<ConsoleSummary>>(emptyList())
     val consoleSummaries: StateFlow<List<ConsoleSummary>> = _consoleSummaries.asStateFlow()
 
-    private val _selectedOriginFilter = MutableStateFlow("Todos")
+    private val _selectedOriginFilter = MutableStateFlow("All")
     val selectedOriginFilter: StateFlow<String> = _selectedOriginFilter.asStateFlow()
 
     private val _selectedGame = MutableStateFlow<UnifiedGame?>(null)
@@ -243,7 +243,7 @@ class ClientViewModel(application: Application) : AndroidViewModel(application) 
                 },
                 onFailure = { error ->
                     Log.e(TAG, "Connection failed to $ip:$port", error)
-                    _connectionState.value = ConnectionState.Error(error.message ?: "Erro ao conectar")
+                    _connectionState.value = ConnectionState.Error(error.message ?: "Error connecting")
                 }
             )
         }
@@ -267,7 +267,7 @@ class ClientViewModel(application: Application) : AndroidViewModel(application) 
                 },
                 onFailure = { error ->
                     Log.e(TAG, "Failed to fetch cloud library", error)
-                    _uiEvents.emit(UiEvent.ShowToast("Erro ao carregar biblioteca da nuvem: ${error.message}"))
+                    _uiEvents.emit(UiEvent.ShowToast("Error loading cloud library: ${error.message}"))
                 }
             )
         }
@@ -307,7 +307,7 @@ class ClientViewModel(application: Application) : AndroidViewModel(application) 
             _consoleFolders.value = prefs.consoleFolders
             scanLocalStorage()
             viewModelScope.launch {
-                _uiEvents.emit(UiEvent.ShowToast("Pasta de $console definida para: $path"))
+                _uiEvents.emit(UiEvent.ShowToast("$console folder set to: $path"))
             }
         }
     }
@@ -317,7 +317,7 @@ class ClientViewModel(application: Application) : AndroidViewModel(application) 
         _consoleFolders.value = prefs.consoleFolders
         scanLocalStorage()
         viewModelScope.launch {
-            _uiEvents.emit(UiEvent.ShowToast("Pasta de $console restaurada para o padrão"))
+            _uiEvents.emit(UiEvent.ShowToast("$console folder restored to default"))
         }
     }
 
@@ -326,7 +326,7 @@ class ClientViewModel(application: Application) : AndroidViewModel(application) 
         if (path != null) {
             _consoleCustomIcons.value = prefs.consoleCustomIcons
             viewModelScope.launch {
-                _uiEvents.emit(UiEvent.ShowToast("Ícone de $console atualizado!"))
+                _uiEvents.emit(UiEvent.ShowToast("$console icon updated!"))
             }
         }
     }
@@ -335,7 +335,7 @@ class ClientViewModel(application: Application) : AndroidViewModel(application) 
         prefs.removeConsoleCustomIcon(console)
         _consoleCustomIcons.value = prefs.consoleCustomIcons
         viewModelScope.launch {
-            _uiEvents.emit(UiEvent.ShowToast("Ícone de $console restaurado"))
+            _uiEvents.emit(UiEvent.ShowToast("$console icon restored"))
         }
     }
 
@@ -347,7 +347,7 @@ class ClientViewModel(application: Application) : AndroidViewModel(application) 
         }
         mergeLibraries()
         viewModelScope.launch {
-            _uiEvents.emit(UiEvent.ShowToast("$console marcado como oculto"))
+            _uiEvents.emit(UiEvent.ShowToast("$console hidden"))
         }
     }
 
@@ -364,7 +364,7 @@ class ClientViewModel(application: Application) : AndroidViewModel(application) 
         _selectedGame.value = null
         mergeLibraries()
         viewModelScope.launch {
-            _uiEvents.emit(UiEvent.ShowToast("'${game.gameName}' ocultado"))
+            _uiEvents.emit(UiEvent.ShowToast("'${game.gameName}' hidden"))
         }
     }
 
@@ -393,7 +393,7 @@ class ClientViewModel(application: Application) : AndroidViewModel(application) 
 
         if (filesToDownload.isEmpty()) {
             viewModelScope.launch {
-                _uiEvents.emit(UiEvent.ShowToast("Nenhum arquivo disponível na nuvem para download"))
+                _uiEvents.emit(UiEvent.ShowToast("No cloud files available for download"))
             }
             return
         }
@@ -444,7 +444,7 @@ class ClientViewModel(application: Application) : AndroidViewModel(application) 
         if (tasksToEnqueue.isNotEmpty()) {
             TransferService.enqueue(getApplication(), tasksToEnqueue, serverIp, serverPort, serverPin)
             viewModelScope.launch {
-                _uiEvents.emit(UiEvent.ShowToast("${tasksToEnqueue.size} arquivo(s) adicionados à fila de download"))
+                _uiEvents.emit(UiEvent.ShowToast("${tasksToEnqueue.size} file(s) added to download queue"))
             }
         }
     }
@@ -468,7 +468,7 @@ class ClientViewModel(application: Application) : AndroidViewModel(application) 
             fetchCloudLibrary()
             withContext(Dispatchers.Main) {
                 _selectedGame.value = null
-                _uiEvents.emit(UiEvent.ShowToast("Removido do servidor! $deletedCount arquivo(s) excluídos."))
+                _uiEvents.emit(UiEvent.ShowToast("Removed from server! $deletedCount file(s) deleted."))
             }
         }
     }
@@ -482,7 +482,7 @@ class ClientViewModel(application: Application) : AndroidViewModel(application) 
 
         if (allCloudFiles.isEmpty()) {
             viewModelScope.launch {
-                _uiEvents.emit(UiEvent.ShowToast("Nenhum arquivo na nuvem para os jogos selecionados"))
+                _uiEvents.emit(UiEvent.ShowToast("No cloud files found for selected games"))
             }
             return
         }
@@ -509,7 +509,7 @@ class ClientViewModel(application: Application) : AndroidViewModel(application) 
         val destDirPath = info.suggestedFolder
         if (destDirPath.isNullOrBlank()) {
             viewModelScope.launch {
-                _uiEvents.emit(UiEvent.ShowToast("Pasta de destino não configurada"))
+                _uiEvents.emit(UiEvent.ShowToast("Destination folder not configured"))
             }
             return
         }
@@ -535,7 +535,7 @@ class ClientViewModel(application: Application) : AndroidViewModel(application) 
         if (tasksToEnqueue.isNotEmpty()) {
             TransferService.enqueue(getApplication(), tasksToEnqueue, serverIp, serverPort, serverPin)
             viewModelScope.launch {
-                _uiEvents.emit(UiEvent.ShowToast("${tasksToEnqueue.size} arquivo(s) de ${info.selectedGames.size} jogo(s) enfileirados para download"))
+                _uiEvents.emit(UiEvent.ShowToast("${tasksToEnqueue.size} file(s) from ${info.selectedGames.size} game(s) queued for download"))
             }
         }
         exitSelectionMode()
@@ -545,7 +545,7 @@ class ClientViewModel(application: Application) : AndroidViewModel(application) 
         val localGames = selectedGames.filter { it.hasLocalContent }
         if (localGames.isEmpty()) {
             viewModelScope.launch {
-                _uiEvents.emit(UiEvent.ShowToast("Nenhum jogo local selecionado para backup"))
+                _uiEvents.emit(UiEvent.ShowToast("No local games selected for backup"))
             }
             return
         }
@@ -557,7 +557,7 @@ class ClientViewModel(application: Application) : AndroidViewModel(application) 
         }
 
         viewModelScope.launch {
-            _uiEvents.emit(UiEvent.ShowToast("Backup iniciado para $totalTasks jogo(s)"))
+            _uiEvents.emit(UiEvent.ShowToast("Backup started for $totalTasks game(s)"))
         }
         exitSelectionMode()
     }
@@ -566,7 +566,7 @@ class ClientViewModel(application: Application) : AndroidViewModel(application) 
         val localGames = selectedGames.filter { it.hasLocalContent }
         if (localGames.isEmpty()) {
             viewModelScope.launch {
-                _uiEvents.emit(UiEvent.ShowToast("Nenhum jogo local selecionado para arquivamento/liberação"))
+                _uiEvents.emit(UiEvent.ShowToast("No local games selected for archiving/freeing space"))
             }
             return
         }
@@ -599,7 +599,7 @@ class ClientViewModel(application: Application) : AndroidViewModel(application) 
         }
 
         viewModelScope.launch {
-            _uiEvents.emit(UiEvent.ShowToast("Processando arquivamento/liberação de ${info.selectedGames.size} jogo(s)"))
+            _uiEvents.emit(UiEvent.ShowToast("Processing archiving/freeing space for ${info.selectedGames.size} game(s)"))
         }
         exitSelectionMode()
     }
@@ -608,7 +608,7 @@ class ClientViewModel(application: Application) : AndroidViewModel(application) 
         val cloudGames = selectedGames.filter { it.hasCloudContent }
         if (cloudGames.isEmpty()) {
             viewModelScope.launch {
-                _uiEvents.emit(UiEvent.ShowToast("Nenhum jogo na nuvem selecionado para apagar do servidor"))
+                _uiEvents.emit(UiEvent.ShowToast("No cloud games selected to delete from server"))
             }
             return
         }
@@ -642,7 +642,7 @@ class ClientViewModel(application: Application) : AndroidViewModel(application) 
             }
             fetchCloudLibrary()
             withContext(Dispatchers.Main) {
-                _uiEvents.emit(UiEvent.ShowToast("Concluído: $totalDeleted arquivo(s) removidos do servidor"))
+                _uiEvents.emit(UiEvent.ShowToast("Completed: $totalDeleted file(s) removed from server"))
             }
         }
         exitSelectionMode()
@@ -657,7 +657,7 @@ class ClientViewModel(application: Application) : AndroidViewModel(application) 
 
         scanLocalStorage()
         viewModelScope.launch {
-            _uiEvents.emit(UiEvent.ShowToast("${selectedGames.size} jogo(s) ocultados da biblioteca"))
+            _uiEvents.emit(UiEvent.ShowToast("${selectedGames.size} game(s) hidden from library"))
         }
         exitSelectionMode()
     }
@@ -694,7 +694,7 @@ class ClientViewModel(application: Application) : AndroidViewModel(application) 
 
         if (targetDirPath == null || targetDirPath.isBlank()) {
             viewModelScope.launch {
-                _uiEvents.emit(UiEvent.ShowToast("Não foi possível resolver a pasta selecionada"))
+                _uiEvents.emit(UiEvent.ShowToast("Could not resolve selected folder"))
             }
             return
         }
@@ -722,7 +722,7 @@ class ClientViewModel(application: Application) : AndroidViewModel(application) 
         if (tasksToEnqueue.isNotEmpty()) {
             TransferService.enqueue(getApplication(), tasksToEnqueue, serverIp, serverPort, serverPin)
             viewModelScope.launch {
-                _uiEvents.emit(UiEvent.ShowToast("${tasksToEnqueue.size} arquivo(s) adicionados à fila de download"))
+                _uiEvents.emit(UiEvent.ShowToast("${tasksToEnqueue.size} file(s) added to download queue"))
             }
         }
     }
@@ -889,9 +889,9 @@ class ClientViewModel(application: Application) : AndroidViewModel(application) 
 
         if (tasksToEnqueue.isNotEmpty()) {
             TransferService.enqueue(getApplication(), tasksToEnqueue, serverIp, serverPort, serverPin)
-            val modeText = if (deleteAfterUpload) "arquivamento (backup + verificação)" else "backup"
+            val modeText = if (deleteAfterUpload) "archiving (backup + verification)" else "backup"
             viewModelScope.launch {
-                _uiEvents.emit(UiEvent.ShowToast("${tasksToEnqueue.size} arquivo(s) adicionados para $modeText"))
+                _uiEvents.emit(UiEvent.ShowToast("${tasksToEnqueue.size} file(s) added for $modeText"))
             }
         }
     }
@@ -914,7 +914,7 @@ class ClientViewModel(application: Application) : AndroidViewModel(application) 
             scanLocalStorage()
             withContext(Dispatchers.Main) {
                 _selectedGame.value = null
-                _uiEvents.emit(UiEvent.ShowToast("Espaço liberado! $deletedCount arquivo(s) removidos do portátil."))
+                _uiEvents.emit(UiEvent.ShowToast("Space freed! $deletedCount file(s) removed from handheld."))
             }
         }
     }

@@ -133,7 +133,7 @@ fun GameDetailModal(
                     IconButton(onClick = onDismiss) {
                         Icon(
                             imageVector = Icons.Default.Close,
-                            contentDescription = "Fechar",
+                            contentDescription = "Close",
                             tint = TextSecondary
                         )
                     }
@@ -160,7 +160,7 @@ fun GameDetailModal(
                             ) {
                                 Icon(Icons.Default.CloudDownload, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("Baixar Tudo", fontWeight = FontWeight.Bold)
+                                Text("Download All", fontWeight = FontWeight.Bold)
                             }
 
                             FocusableActionButton(
@@ -171,7 +171,7 @@ fun GameDetailModal(
                             ) {
                                 Icon(Icons.Default.PhonelinkRing, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("Mover p/ Portátil", fontWeight = FontWeight.Bold)
+                                Text("Move to Handheld", fontWeight = FontWeight.Bold)
                             }
 
                             FocusableActionButton(
@@ -182,7 +182,7 @@ fun GameDetailModal(
                             ) {
                                 Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("Apagar do Servidor", fontWeight = FontWeight.Bold)
+                                Text("Delete from Server", fontWeight = FontWeight.Bold)
                             }
                         }
                         GameSyncState.LOCAL_ONLY -> {
@@ -194,7 +194,7 @@ fun GameDetailModal(
                             ) {
                                 Icon(Icons.Default.CloudUpload, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("Fazer Backup", fontWeight = FontWeight.Bold)
+                                Text("Backup", fontWeight = FontWeight.Bold)
                             }
 
                             FocusableActionButton(
@@ -205,7 +205,7 @@ fun GameDetailModal(
                             ) {
                                 Icon(Icons.Default.FolderZip, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("Arquivar (Liberar Espaço)", fontWeight = FontWeight.Bold)
+                                Text("Archive (Free Space)", fontWeight = FontWeight.Bold)
                             }
                         }
                         GameSyncState.SYNCED -> {
@@ -218,7 +218,7 @@ fun GameDetailModal(
                                 ) {
                                     Icon(Icons.Default.CloudDownload, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text("Baixar Extras", fontWeight = FontWeight.Bold)
+                                    Text("Download Extras", fontWeight = FontWeight.Bold)
                                 }
                             }
 
@@ -230,7 +230,7 @@ fun GameDetailModal(
                             ) {
                                 Icon(Icons.Default.DeleteSweep, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("Liberar Espaço Local", fontWeight = FontWeight.Bold)
+                                Text("Free Local Space", fontWeight = FontWeight.Bold)
                             }
 
                             FocusableActionButton(
@@ -241,7 +241,7 @@ fun GameDetailModal(
                             ) {
                                 Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("Apagar do Servidor", fontWeight = FontWeight.Bold)
+                                Text("Delete from Server", fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -255,28 +255,28 @@ fun GameDetailModal(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     if (game.baseFiles.isNotEmpty()) {
-                        item { CategorySectionHeader("Arquivo Base do Jogo", game.baseFiles.size) }
+                        item { CategorySectionHeader("Base Game File", game.baseFiles.size) }
                         items(game.baseFiles) { item ->
                             RomItemRow(item = item, game = game, onDownloadItem = onDownloadItem)
                         }
                     }
 
                     if (game.updates.isNotEmpty()) {
-                        item { CategorySectionHeader("Atualizações (Updates)", game.updates.size) }
+                        item { CategorySectionHeader("Updates", game.updates.size) }
                         items(game.updates) { item ->
                             RomItemRow(item = item, game = game, onDownloadItem = onDownloadItem)
                         }
                     }
 
                     if (game.dlcs.isNotEmpty()) {
-                        item { CategorySectionHeader("Conteúdos Adicionais (DLCs)", game.dlcs.size) }
+                        item { CategorySectionHeader("Additional Content (DLCs)", game.dlcs.size) }
                         items(game.dlcs) { item ->
                             RomItemRow(item = item, game = game, onDownloadItem = onDownloadItem)
                         }
                     }
 
                     if (game.saves.isNotEmpty()) {
-                        item { CategorySectionHeader("Arquivos de Save", game.saves.size) }
+                        item { CategorySectionHeader("Save Files", game.saves.size) }
                         items(game.saves) { item ->
                             RomItemRow(item = item, game = game, onDownloadItem = onDownloadItem)
                         }
@@ -294,12 +294,12 @@ fun GameDetailModal(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.Security, contentDescription = null, tint = StatusAmber)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Confirmar Arquivamento", color = TextPrimary, fontWeight = FontWeight.Bold)
+                    Text("Confirm Archive", color = TextPrimary, fontWeight = FontWeight.Bold)
                 }
             },
             text = {
                 Text(
-                    "O jogo '${game.gameName}' será enviado para o servidor. Os arquivos locais só serão apagados após a confirmação rigorosa do tamanho e resposta do servidor.\n\nNota: Arquivos de Save NUNCA são apagados automaticamente.",
+                    "The game '${game.gameName}' will be uploaded to the server. Local files will only be removed after strict file size and server response verification.\n\nNote: Save files are NEVER automatically deleted.",
                     color = TextSecondary
                 )
             },
@@ -312,12 +312,12 @@ fun GameDetailModal(
                     containerColor = StatusAmber,
                     contentColor = BackgroundObsidian
                 ) {
-                    Text("Sim, Enviar e Liberar Espaço", fontWeight = FontWeight.Bold)
+                    Text("Yes, Upload & Free Space", fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 FocusableOutlinedButton(onClick = { showArchiveConfirmDialog = false }) {
-                    Text("Cancelar", color = TextSecondary)
+                    Text("Cancel", color = TextSecondary)
                 }
             },
             containerColor = SurfaceDark
@@ -332,12 +332,12 @@ fun GameDetailModal(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.DeleteSweep, contentDescription = null, tint = StatusAmber)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Liberar Espaço no Portátil", color = TextPrimary, fontWeight = FontWeight.Bold)
+                    Text("Free Space on Handheld", color = TextPrimary, fontWeight = FontWeight.Bold)
                 }
             },
             text = {
                 Text(
-                    "Deseja apagar os arquivos locais de '${game.gameName}'? Como o jogo já está no servidor, você poderá baixá-lo novamente quando quiser.\n\nOs arquivos de Save locais serão preservados intactos.",
+                    "Do you want to delete local files for '${game.gameName}'? Since the game is already on the server, you can redownload it whenever you want.\n\nLocal save files will remain untouched.",
                     color = TextSecondary
                 )
             },
@@ -350,12 +350,12 @@ fun GameDetailModal(
                     containerColor = StatusAmber,
                     contentColor = BackgroundObsidian
                 ) {
-                    Text("Apagar do Portátil", fontWeight = FontWeight.Bold)
+                    Text("Delete from Handheld", fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 FocusableOutlinedButton(onClick = { showFreeSpaceConfirmDialog = false }) {
-                    Text("Cancelar", color = TextSecondary)
+                    Text("Cancel", color = TextSecondary)
                 }
             },
             containerColor = SurfaceDark
@@ -370,13 +370,13 @@ fun GameDetailModal(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.Delete, contentDescription = null, tint = StatusRed)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Apagar do Servidor", color = TextPrimary, fontWeight = FontWeight.Bold)
+                    Text("Delete from Server", color = TextPrimary, fontWeight = FontWeight.Bold)
                 }
             },
             text = {
                 Column {
                     Text(
-                        "Atenção: Os arquivos de '${game.gameName}' hospedados no servidor RomVault serão excluídos permanentemente.",
+                        "Warning: Files for '${game.gameName}' hosted on the RomVault server will be permanently deleted.",
                         color = TextSecondary
                     )
                     Spacer(modifier = Modifier.height(12.dp))
@@ -390,7 +390,7 @@ fun GameDetailModal(
                             colors = CheckboxDefaults.colors(checkedColor = CyanPrimary)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Manter Saves no servidor (se existirem)", color = TextPrimary, style = MaterialTheme.typography.bodyMedium)
+                        Text("Keep Saves on server (if present)", color = TextPrimary, style = MaterialTheme.typography.bodyMedium)
                     }
                 }
             },
@@ -403,12 +403,12 @@ fun GameDetailModal(
                     containerColor = StatusRed,
                     contentColor = TextPrimary
                 ) {
-                    Text("Sim, Apagar do Servidor", fontWeight = FontWeight.Bold)
+                    Text("Yes, Delete from Server", fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 FocusableOutlinedButton(onClick = { showDeleteServerConfirmDialog = false }) {
-                    Text("Cancelar", color = TextSecondary)
+                    Text("Cancel", color = TextSecondary)
                 }
             },
             containerColor = SurfaceDark
@@ -419,9 +419,9 @@ fun GameDetailModal(
 @Composable
 private fun SyncStateBadge(syncState: GameSyncState) {
     val (text, color) = when (syncState) {
-        GameSyncState.CLOUD_ONLY -> "Nuvem" to StatusMint
+        GameSyncState.CLOUD_ONLY -> "Cloud" to StatusMint
         GameSyncState.LOCAL_ONLY -> "Local" to StatusBlue
-        GameSyncState.SYNCED -> "Sincronizado" to StatusPurple
+        GameSyncState.SYNCED -> "Synced" to StatusPurple
     }
 
     Box(
@@ -503,11 +503,11 @@ private fun RomItemRow(
                     )
                     Spacer(modifier = Modifier.width(10.dp))
                     if (item.existsOnCloud && item.existsOnLocal) {
-                        Text("• Presente no Servidor e Local", style = MaterialTheme.typography.labelMedium, color = StatusPurple)
+                        Text("• Present on Server & Local", style = MaterialTheme.typography.labelMedium, color = StatusPurple)
                     } else if (item.existsOnCloud) {
-                        Text("• Disponível no Servidor", style = MaterialTheme.typography.labelMedium, color = StatusMint)
+                        Text("• Available on Server", style = MaterialTheme.typography.labelMedium, color = StatusMint)
                     } else if (item.existsOnLocal) {
-                        Text("• Somente no Portátil", style = MaterialTheme.typography.labelMedium, color = StatusBlue)
+                        Text("• Handheld Only", style = MaterialTheme.typography.labelMedium, color = StatusBlue)
                     }
                 }
             }
@@ -521,7 +521,7 @@ private fun RomItemRow(
                 ) {
                     Icon(Icons.Default.CloudDownload, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("Baixar", style = MaterialTheme.typography.labelMedium)
+                    Text("Download", style = MaterialTheme.typography.labelMedium)
                 }
             }
         }
