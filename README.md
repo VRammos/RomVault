@@ -3,7 +3,7 @@
 <img src="https://capsule-render.vercel.app/api?type=waving&color=0:EA580C,100:FB923C&height=190&section=header&text=RomVault&fontSize=58&fontColor=FFFFFF&fontAlignY=38&desc=Self-Hosted%20ROM%20%2B%20GameSave%20Sync%20Ecosystem&descAlignY=62&descSize=18" width="100%" alt="RomVault Banner" />
 
 <a href="https://github.com/VRammos/RomVault">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=17&pause=1200&color=FF6B00&center=true&vCenter=true&width=680&lines=AYN+Thor+%E2%86%94+Android+Host+via+mDNS+%26+HTTP;512+KB+Chunked+Streaming+%2B+Atomic+.part+Writes;Hardened+Jail+in+%2Fstorage%2Femulated%2F0%2FROMs" alt="Typing SVG" />
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=17&pause=1200&color=FF6B00&center=true&vCenter=true&width=680&lines=AYN+Thor+%E2%86%94+Android+Host+via+mDNS+%26+HTTP;512+KB+Chunked+Streaming+%2B+Atomic+.part+Writes;Hardened+Path+Jail+%28Internal+%26+microSD%29" alt="Typing SVG" />
 </a>
 
 <br/>
