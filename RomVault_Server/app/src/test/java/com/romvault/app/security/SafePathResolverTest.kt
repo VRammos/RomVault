@@ -2,8 +2,10 @@ package com.romvault.app.security
 
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import java.io.File
@@ -132,5 +134,20 @@ class SafePathResolverTest {
         } catch (e: Exception) {
             // Symlink creation skipped if not supported on OS environment
         }
+    }
+
+    @Test
+    fun test7_setJailRootValidation() {
+        SafePathResolver.overrideJailRootForTesting = null
+
+        val nonexistent = File(tempBaseDir, "nonexistent")
+        assertFalse(SafePathResolver.setJailRoot(null, nonexistent))
+
+        val rootDirFile = File("/")
+        assertFalse(SafePathResolver.setJailRoot(null, rootDirFile))
+
+        val customDir = File(tempBaseDir, "CustomROMs").apply { mkdirs() }
+        assertTrue(SafePathResolver.setJailRoot(null, customDir))
+        assertEquals(customDir.canonicalFile.toPath().normalize(), SafePathResolver.ALLOWED_JAIL_ROOT)
     }
 }

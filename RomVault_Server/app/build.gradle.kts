@@ -13,8 +13,8 @@ android {
         applicationId = "com.romvault.app"
         minSdk = 29
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.8"
+        versionCode = 2
+        versionName = "0.8.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

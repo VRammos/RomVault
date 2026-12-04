@@ -390,7 +390,7 @@ class TransferService : Service() {
 
     private fun cleanParentIfEmpty(folder: File?) {
         if (folder == null || !folder.exists()) return
-        val rootPath = StorageUtils.getAbsolutePathFromTreeUri(this, android.net.Uri.EMPTY) ?: "/storage/emulated/0"
+        val rootPath = StorageUtils.initLocalRomRoot(this).absolutePath
         if (folder.absolutePath.equals(rootPath, ignoreCase = true)) return
 
         val remainingFiles = folder.listFiles { file ->

@@ -61,10 +61,14 @@ class MainActivity : ComponentActivity() {
                 uri,
                 Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
             )
-            val path = StorageUtils.getAbsolutePathFromTreeUri(this, uri)
-            if (!path.isNullOrBlank()) {
-                viewModel.updateLocalStoragePath(path)
-                Toast.makeText(this, "ROMs folder changed to: $path", Toast.LENGTH_SHORT).show()
+            val file = StorageUtils.resolveTreeUriToFile(uri)
+            if (file != null) {
+                val success = viewModel.setLocalRomRoot(file)
+                if (!success) {
+                    Toast.makeText(this, "Invalid folder selected. Please choose a valid subfolder.", Toast.LENGTH_SHORT).show()
+                }
+            } else {
+                Toast.makeText(this, "Could not resolve selected folder.", Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -97,6 +101,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        StorageUtils.initLocalRomRoot(this)
         checkPermissions()
 
         lifecycleScope.launch {

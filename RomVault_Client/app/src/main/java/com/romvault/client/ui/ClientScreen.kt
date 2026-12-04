@@ -2132,6 +2132,7 @@ private fun ConnectionTabContent(
     val discoveredServers by viewModel.discoveredServers.collectAsState()
     val hiddenConsoles by viewModel.hiddenConsoles.collectAsState()
     val hiddenGames by viewModel.hiddenGames.collectAsState()
+    val tasks by TransferService.tasksState.collectAsState()
 
     var ipInput by remember { mutableStateOf(viewModel.serverIp) }
     var portInput by remember { mutableStateOf(viewModel.serverPort.toString()) }
@@ -2356,12 +2357,20 @@ private fun ConnectionTabContent(
                             )
                         }
 
+                        val isTransferActive = tasks.any { it.status == TransferStatus.PENDING || it.status == TransferStatus.IN_PROGRESS }
+
                         FocusableActionButton(
-                            onClick = onRequestRootFolderPicker,
+                            onClick = {
+                                if (isTransferActive) {
+                                    viewModel.setLocalRomRoot(File(viewModel.localStoragePath))
+                                } else {
+                                    onRequestRootFolderPicker()
+                                }
+                            },
                             containerColor = SurfaceDark,
-                            contentColor = TextPrimary
+                            contentColor = if (isTransferActive) TextMuted else TextPrimary
                         ) {
-                            Text("Change Folder")
+                            Text("Select Local ROMs Folder")
                         }
                     }
                 }

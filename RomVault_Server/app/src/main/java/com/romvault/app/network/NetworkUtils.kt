@@ -90,50 +90,56 @@ object NetworkUtils {
         return "Offline / Loopback"
     }
 
-    fun parseSafUriToAbsolutePath(context: Context, uri: Uri): String? {
+    fun resolveTreeUriToFile(treeUri: Uri): File? {
         try {
             val documentId = try {
-                if (DocumentsContract.isTreeUri(uri)) {
-                    DocumentsContract.getTreeDocumentId(uri)
+                if (DocumentsContract.isTreeUri(treeUri)) {
+                    DocumentsContract.getTreeDocumentId(treeUri)
                 } else {
-                    DocumentsContract.getDocumentId(uri)
+                    DocumentsContract.getDocumentId(treeUri)
                 }
             } catch (e: Exception) {
-                uri.path
+                treeUri.path
             } ?: return null
 
             val primaryPrefix = "primary:"
             if (documentId.startsWith(primaryPrefix, ignoreCase = true)) {
                 val subPath = documentId.substring(primaryPrefix.length)
-                val externalStorage = Environment.getExternalStorageDirectory().absolutePath
-                val fullPath = if (subPath.isEmpty()) externalStorage else "$externalStorage/$subPath"
-                val file = File(fullPath)
-                if (file.exists()) {
-                    return file.absolutePath
+                val externalStorage = try {
+                    Environment.getExternalStorageDirectory().absolutePath
+                } catch (e: Exception) {
+                    "/storage/emulated/0"
                 }
-                return fullPath
+                val fullPath = if (subPath.isEmpty()) externalStorage else "$externalStorage/$subPath"
+                return File(fullPath)
             }
 
             if (documentId.contains(":")) {
                 val parts = documentId.split(":", limit = 2)
-                val uuid = parts[0]
+                val volumeId = parts[0]
                 val subPath = if (parts.size > 1) parts[1] else ""
-                val fullPath = if (subPath.isEmpty()) "/storage/$uuid" else "/storage/$uuid/$subPath"
-                val file = File(fullPath)
-                if (file.exists()) {
-                    return file.absolutePath
-                }
-                return fullPath
+                val fullPath = if (subPath.isEmpty()) "/storage/$volumeId" else "/storage/$volumeId/$subPath"
+                return File(fullPath)
             }
 
-            val path = uri.path
+            val path = uriToPathFallback(treeUri)
             if (path != null) {
-                val file = File(path)
-                if (file.exists()) return file.absolutePath
+                return File(path)
             }
         } catch (e: Exception) {
             e.printStackTrace()
         }
         return null
+    }
+
+    private fun uriToPathFallback(uri: Uri): String? {
+        val path = uri.path ?: return null
+        val file = File(path)
+        if (file.exists()) return file.absolutePath
+        return path
+    }
+
+    fun parseSafUriToAbsolutePath(context: Context, uri: Uri): String? {
+        return resolveTreeUriToFile(uri)?.absolutePath
     }
 }

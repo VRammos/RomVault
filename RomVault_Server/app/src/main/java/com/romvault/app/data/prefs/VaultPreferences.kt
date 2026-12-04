@@ -2,7 +2,6 @@ package com.romvault.app.data.prefs
 
 import android.content.Context
 import android.net.Uri
-import android.os.Environment
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
@@ -10,6 +9,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.romvault.app.security.SafePathResolver
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -33,11 +33,11 @@ class VaultPreferences(private val context: Context) {
         const val DEFAULT_PORT = 8080
         const val DEFAULT_PIN = "1234"
         val DEFAULT_ROOT_PATH: String
-            get() = "${Environment.getExternalStorageDirectory().absolutePath}/ROMs"
+            get() = SafePathResolver.ALLOWED_JAIL_ROOT.toFile().absolutePath
     }
 
     val rootFolderPathFlow: Flow<String> = context.dataStore.data.map { preferences ->
-        preferences[KEY_ROOT_FOLDER_PATH] ?: DEFAULT_ROOT_PATH
+        preferences[KEY_ROOT_FOLDER_PATH] ?: SafePathResolver.ALLOWED_JAIL_ROOT.toFile().absolutePath
     }
 
     val serverPortFlow: Flow<Int> = context.dataStore.data.map { preferences ->

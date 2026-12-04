@@ -22,6 +22,7 @@ import com.romvault.app.data.prefs.VaultPreferences
 import com.romvault.app.data.scanner.RomCatalogScanner
 import com.romvault.app.network.NetworkUtils
 import com.romvault.app.network.NsdBroadcaster
+import com.romvault.app.security.SafePathResolver
 import com.romvault.app.server.KtorRomServer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -108,6 +109,7 @@ class RomServerService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        SafePathResolver.initJailRoot(applicationContext)
         createNotificationChannel()
     }
 
@@ -135,6 +137,7 @@ class RomServerService : Service() {
         if (ktorServer.isRunning) return
 
         serviceScope.launch {
+            SafePathResolver.initJailRoot(applicationContext)
             val prefs = VaultPreferences(applicationContext)
             val port = prefs.getServerPort()
             val pin = prefs.getServerPin()

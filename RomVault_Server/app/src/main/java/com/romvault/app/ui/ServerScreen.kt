@@ -132,6 +132,7 @@ import java.util.Locale
 @Composable
 fun ServerScreen(
     viewModel: ServerViewModel,
+    onSelectFolderClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -223,7 +224,13 @@ fun ServerScreen(
                     serverPin = serverPin,
                     scannedRoms = scannedRoms,
                     hiddenCount = hiddenConsoles.size + hiddenGames.size,
-                    onSelectFolderClick = { folderPickerLauncher.launch(null) },
+                    onSelectFolderClick = {
+                        if (onSelectFolderClick != null) {
+                            onSelectFolderClick()
+                        } else {
+                            folderPickerLauncher.launch(null)
+                        }
+                    },
                     onEditFolderClick = { showFolderDialog = true },
                     onEditPortClick = { showPortDialog = true },
                     onEditPinClick = { showPinDialog = true },
@@ -289,7 +296,7 @@ fun ServerScreen(
             currentPath = rootFolderPath,
             onDismiss = { showFolderDialog = false },
             onConfirm = { newPath ->
-                viewModel.updateRootFolder(newPath)
+                viewModel.onManualPathEntered(newPath, context)
                 showFolderDialog = false
             }
         )
@@ -513,6 +520,7 @@ fun ServerTabContent(
                 rootFolderPath = rootFolderPath,
                 totalGames = totalGames,
                 totalSizeBytes = totalSizeBytes,
+                isServerRunning = serverStatus.isRunning,
                 onSelectFolderClick = onSelectFolderClick,
                 onEditFolderClick = onEditFolderClick
             )
@@ -793,6 +801,7 @@ fun RootFolderSelectorCard(
     rootFolderPath: String,
     totalGames: Int,
     totalSizeBytes: Long,
+    isServerRunning: Boolean,
     onSelectFolderClick: () -> Unit,
     onEditFolderClick: () -> Unit
 ) {
@@ -818,11 +827,14 @@ fun RootFolderSelectorCard(
                 )
             }
 
-            IconButton(onClick = onEditFolderClick) {
+            IconButton(
+                onClick = onEditFolderClick,
+                enabled = !isServerRunning
+            ) {
                 Icon(
                     imageVector = Icons.Rounded.Edit,
                     contentDescription = "Edit Manual Path",
-                    tint = TextSecondary,
+                    tint = if (!isServerRunning) TextSecondary else TextMuted,
                     modifier = Modifier.size(18.dp)
                 )
             }
@@ -852,10 +864,13 @@ fun RootFolderSelectorCard(
 
         Button(
             onClick = onSelectFolderClick,
+            enabled = !isServerRunning,
             modifier = Modifier.fillMaxWidth(),
             colors = ButtonDefaults.buttonColors(
                 containerColor = CyanNeon,
-                contentColor = Color.Black
+                contentColor = Color.Black,
+                disabledContainerColor = DarkSurfaceVariant,
+                disabledContentColor = TextMuted
             ),
             shape = RoundedCornerShape(12.dp)
         ) {
@@ -868,6 +883,18 @@ fun RootFolderSelectorCard(
             Text(
                 text = "Select Folder",
                 fontWeight = FontWeight.Bold
+            )
+        }
+
+        if (isServerRunning) {
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = "Stop server to change folder",
+                style = MaterialTheme.typography.labelSmall,
+                color = AmberNeon,
+                fontSize = 11.sp,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
             )
         }
     }

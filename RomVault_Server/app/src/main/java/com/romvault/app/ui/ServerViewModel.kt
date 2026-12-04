@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.util.Log
+import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -20,6 +21,7 @@ import com.romvault.app.data.model.TransferProgress
 import com.romvault.app.data.prefs.VaultPreferences
 import com.romvault.app.data.scanner.RomCatalogScanner
 import com.romvault.app.network.NetworkUtils
+import com.romvault.app.security.SafePathResolver
 import com.romvault.app.service.RomServerService
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -162,14 +164,38 @@ class ServerViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun onFolderSelected(uri: Uri, context: Context) {
-        val path = NetworkUtils.parseSafUriToAbsolutePath(context, uri) ?: uri.path ?: return
-        viewModelScope.launch {
-            updateRootFolder(path)
-            if (serverStatus.value.isRunning) {
-                ServerRepository.stopServer(getApplication())
-                delay(500)
-                ServerRepository.startServer(getApplication())
+        val file = NetworkUtils.resolveTreeUriToFile(uri)
+        if (file == null) {
+            Toast.makeText(context, "Could not resolve selected folder path.", Toast.LENGTH_SHORT).show()
+            return
+        }
+        applyFolder(file, context)
+    }
+
+    fun onManualPathEntered(path: String, context: Context) {
+        val file = File(path)
+        applyFolder(file, context)
+    }
+
+    private fun applyFolder(file: File, context: Context) {
+        if (serverStatus.value.isRunning) {
+            Toast.makeText(context, "Stop server to change folder", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val success = SafePathResolver.setJailRoot(context, file)
+        if (success) {
+            val canonicalPath = try { file.canonicalPath } catch (e: Exception) { file.absolutePath }
+            viewModelScope.launch {
+                updateRootFolder(canonicalPath)
+                Toast.makeText(context, "ROMs folder set to: $canonicalPath", Toast.LENGTH_SHORT).show()
             }
+        } else {
+            Toast.makeText(
+                context,
+                "Invalid folder! Selecting system or device root is not allowed.",
+                Toast.LENGTH_LONG
+            ).show()
         }
     }
 

@@ -13,6 +13,7 @@ import com.romvault.client.data.model.GameSyncState
 import com.romvault.client.data.model.RomItem
 import com.romvault.client.data.model.ServerStatus
 import com.romvault.client.data.model.TransferDirection
+import com.romvault.client.data.model.TransferStatus
 import com.romvault.client.data.model.TransferTask
 import com.romvault.client.data.model.UnifiedGame
 import com.romvault.client.data.model.UnifiedRomItem
@@ -287,10 +288,30 @@ class ClientViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    fun setLocalRomRoot(file: File): Boolean {
+        val hasActiveTransfers = TransferService.tasksState.value.any {
+            it.status == TransferStatus.PENDING || it.status == TransferStatus.IN_PROGRESS
+        }
+        if (hasActiveTransfers) {
+            viewModelScope.launch {
+                _uiEvents.emit(UiEvent.ShowToast("Cannot change ROMs folder while a transfer is in progress"))
+            }
+            return false
+        }
+
+        val success = StorageUtils.setLocalRomRoot(getApplication(), file)
+        if (success) {
+            localStoragePath = StorageUtils.initLocalRomRoot(getApplication()).absolutePath
+            scanLocalStorage()
+            viewModelScope.launch {
+                _uiEvents.emit(UiEvent.ShowToast("ROMs folder updated to: $localStoragePath"))
+            }
+        }
+        return success
+    }
+
     fun updateLocalStoragePath(path: String) {
-        localStoragePath = path
-        prefs.localStoragePath = path
-        scanLocalStorage()
+        setLocalRomRoot(File(path))
     }
 
     fun updateDownloadTreeUri(uriStr: String) {

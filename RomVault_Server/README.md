@@ -16,12 +16,12 @@ RomVault_Server was designed following modern Android development standards and 
 * **Embedded HTTP Server**: Ktor Server powered by the asynchronous **CIO** (*Coroutine-based I/O*) engine, optimized for high concurrent traffic and low memory overhead.
 * **User Interface**: Fully declarative Jetpack Compose, built with **Material Design 3 (M3)** components and dynamic color scheme support (*Dynamic Color* / Monet).
 * **Concurrency & Data Streams**: Kotlin Coroutines, `StateFlow`, and `SharedFlow` for state management and real-time transfer event broadcasting.
-* **Preferences Persistence**: Jetpack DataStore (Preferences DataStore) for reactive persistence of server port, authentication PIN, root folder path, and exclusion lists.
+* **Preferences Persistence**: Jetpack DataStore (Preferences DataStore) and SharedPreferences for reactive persistence of server port, authentication PIN, root folder path, and exclusion lists.
 * **System Services & Background Execution**:
   * `RomServerService`: A *Foreground Service* implementation using `FOREGROUND_SERVICE_TYPE_DATA_SYNC`, maintaining uninterrupted HTTP server execution even under aggressive operating system power management policies.
   * `PowerManager.WakeLock`: An active *Partial WakeLock* held during server execution to prevent processor sleep (CPU sleep).
   * `WifiManager.WifiLock`: A *High Performance Wi-Fi Lock* to ensure low network latency and maintain the Wi-Fi interface in a high-throughput state.
-* **Storage Access**: Requests and manages the special `MANAGE_EXTERNAL_STORAGE` permission (`ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION`), allowing native POSIX file system access to `/storage/emulated/0/ROMs` without Storage Access Framework (SAF) abstraction overhead.
+* **Storage Access**: Requests and manages the special `MANAGE_EXTERNAL_STORAGE` permission (`ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION`), allowing native POSIX file system access to the user-configured ROMs folder (internal storage or microSD card) without Storage Access Framework (SAF) abstraction overhead.
 * **Local Network Discovery**: `NsdBroadcaster` using the system `NsdManager` service to advertise the server via mDNS/DNS-SD under the `_romvault._tcp.` service type.
 
 ---
@@ -32,7 +32,7 @@ Filesystem security is centrally enforced by the `SafePathResolver` object, whic
 
 ### Strict Confinement (`ALLOWED_JAIL_ROOT`)
 
-All read, write, and delete operations are restricted to the canonical directory returned by `ALLOWED_JAIL_ROOT`, which is strictly anchored to `/storage/emulated/0/ROMs` by default. Any attempt to resolve a path whose resulting destination lies outside this boundary is immediately rejected.
+All read, write, and delete operations are restricted to the canonical directory returned by `ALLOWED_JAIL_ROOT`, which is dynamically initialized and configured via `initJailRoot(context)` and `setJailRoot(context, directory)` (defaulting to `/storage/emulated/0/ROMs` when unset). Users can pick any folder on internal storage or microSD cards, while invalid targets, root directories (`/`), and device internal storage root are rejected to prevent exposing the entire filesystem. Any attempt to resolve a path whose resulting destination lies outside `ALLOWED_JAIL_ROOT` is immediately rejected.
 
 ### Mitigation of Path Traversal and Double URL Encoding
 
@@ -97,7 +97,7 @@ To ensure maximum write transfer rates without blocking the system main thread:
 
 ## Catalog Scanner & Classification (`RomCatalogScanner`)
 
-`RomCatalogScanner` is responsible for scanning the root directory `/storage/emulated/0/ROMs`, identifying games, grouping complementary files, and generating an organized view of the library.
+`RomCatalogScanner` is responsible for scanning the configured root directory `ALLOWED_JAIL_ROOT`, identifying games, grouping complementary files, and generating an organized view of the library.
 
 ### Two-Pass Scanner Algorithm
 
@@ -212,7 +212,7 @@ All JSON responses use UTF-8 encoding.
 ### 4. File Download / Streaming
 * **Method**: `GET`
 * **Path**: `/download/{relativePath...}`
-* **Path Parameters**: `relativePath` - Relative file path inside the `/storage/emulated/0/ROMs` jail root.
+* **Path Parameters**: `relativePath` - Relative file path inside the configured `ALLOWED_JAIL_ROOT` path jail.
 * **Supported Headers**: `Range: bytes=start-end` (optional, for partial content streaming).
 * **Responses**:
   * `200 OK` or `206 Partial Content` with binary stream.
@@ -222,7 +222,7 @@ All JSON responses use UTF-8 encoding.
 ### 5. File Upload
 * **Method**: `POST`
 * **Path**: `/upload/{relativePath...}`
-* **Path Parameters**: `relativePath` - Relative destination path inside the `/storage/emulated/0/ROMs` jail root.
+* **Path Parameters**: `relativePath` - Relative destination path inside the configured `ALLOWED_JAIL_ROOT` path jail.
 * **Request Body**: Binary octet stream (`application/octet-stream` or similar).
 * **Success Response (`200 OK`)**:
 ```json

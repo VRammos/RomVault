@@ -4,17 +4,18 @@ import android.content.Context
 import android.net.Uri
 import android.os.Environment
 import android.provider.DocumentsContract
+import com.romvault.client.data.prefs.ClientPreferences
 import java.io.File
 
 object StorageUtils {
 
     /**
-     * Converts an OpenDocumentTree Uri (e.g. primary:ROMs/Switch or 1234-5678:ROMs/Switch)
-     * into a direct filesystem path.
+     * Resolves an OpenDocumentTree Uri (e.g. primary:ROMs or 1234-5678:ROMs)
+     * into a canonical File, mapping "primary:" to internal storage and external volume IDs to /storage/<volumeId>.
      */
-    fun getAbsolutePathFromTreeUri(context: Context, uri: Uri): String? {
+    fun resolveTreeUriToFile(treeUri: Uri): File? {
         val docId = try {
-            DocumentsContract.getTreeDocumentId(uri)
+            DocumentsContract.getTreeDocumentId(treeUri)
         } catch (e: Exception) {
             null
         } ?: return null
@@ -33,9 +34,84 @@ object StorageUtils {
             if (subPath.isBlank()) root else "$root/$subPath"
         }
 
-        // Clean up redundant trailing or duplicate slashes
-        val file = File(rawPath).canonicalFile
-        return file.absolutePath
+        return try {
+            File(rawPath).canonicalFile
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    /**
+     * Converts an OpenDocumentTree Uri into a direct filesystem path String.
+     */
+    fun getAbsolutePathFromTreeUri(context: Context, uri: Uri): String? {
+        return resolveTreeUriToFile(uri)?.absolutePath
+    }
+
+    /**
+     * Initializes and returns the local ROMs root directory File, ensuring it is persisted in SharedPreferences.
+     * Defaults to File(Environment.getExternalStorageDirectory(), "ROMs") when unset or invalid.
+     */
+    fun initLocalRomRoot(context: Context): File {
+        val prefs = ClientPreferences(context)
+        val defaultRoot = try {
+            File(Environment.getExternalStorageDirectory(), "ROMs").canonicalFile
+        } catch (e: Exception) {
+            File(Environment.getExternalStorageDirectory(), "ROMs")
+        }
+
+        val savedPath = prefs.localStoragePath
+        var file = try {
+            File(savedPath).canonicalFile
+        } catch (e: Exception) {
+            defaultRoot
+        }
+
+        val externalRoot = try {
+            Environment.getExternalStorageDirectory().canonicalFile.absolutePath
+        } catch (e: Exception) {
+            Environment.getExternalStorageDirectory().absolutePath
+        }
+
+        if (file.absolutePath == "/" || file.absolutePath == externalRoot || !file.exists() || !file.isDirectory) {
+            if (!defaultRoot.exists()) {
+                defaultRoot.mkdirs()
+            }
+            file = defaultRoot
+            prefs.localStoragePath = file.absolutePath
+        }
+
+        return file
+    }
+
+    /**
+     * Validates and sets the selected local ROMs root directory.
+     * Canonicalizes the path and rejects invalid directories, "/", or the bare internal storage root.
+     */
+    fun setLocalRomRoot(context: Context, directory: File): Boolean {
+        val canonicalDir = try {
+            directory.canonicalFile
+        } catch (e: Exception) {
+            return false
+        }
+
+        if (!canonicalDir.exists() || !canonicalDir.isDirectory) {
+            return false
+        }
+
+        val rootPath = canonicalDir.absolutePath
+        val externalRootPath = try {
+            Environment.getExternalStorageDirectory().canonicalFile.absolutePath
+        } catch (e: Exception) {
+            Environment.getExternalStorageDirectory().absolutePath
+        }
+
+        if (rootPath == "/" || rootPath == externalRootPath) {
+            return false
+        }
+
+        ClientPreferences(context).localStoragePath = rootPath
+        return true
     }
 
     /**
